@@ -524,23 +524,137 @@
 #sMsg{font-weight:600;color:var(--text)!important}
 #sMsg.err{color:#EF4444!important}
 @media (max-width:359px) { .tab { font-size:.6rem; } .brand-mark{width:32px;height:32px} }
+
+/* ══════════ v2 — OPERAÇÃO ══════════ */
+.lvl-chip{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:3px;min-width:0;cursor:pointer;background:none;border:none;color:inherit;font:inherit;padding:0;-webkit-tap-highlight-color:transparent}
+.lvl-chip b{font-size:.72rem;font-weight:800;letter-spacing:.02em;white-space:nowrap}
+.lvl-chip span{font-size:.62rem;color:var(--muted);font-weight:600;white-space:nowrap}
+.lvl-chip .lbar{width:92px;height:4px;border-radius:2px;background:var(--surface2);overflow:hidden}
+.lvl-chip .lbar i{display:block;height:100%;background:var(--amber);transition:width .4s}
+.lvl-chip + .sync-btn{margin-left:10px}
+.op-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px}
+.op-card.hero{background:linear-gradient(135deg,color-mix(in srgb,var(--blue) 14%,var(--card)),var(--card) 70%);border-color:color-mix(in srgb,var(--blue) 35%,var(--border))}
+.op-k{font-size:.62rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.op-k .r{margin-left:auto;letter-spacing:.02em;text-transform:none;font-weight:600}
+.op-h{font-size:1.02rem;font-weight:800;letter-spacing:-.02em;line-height:1.3}
+.op-sub{font-size:.76rem;color:var(--muted);margin-top:3px;line-height:1.45}
+.pbar{height:8px;border-radius:4px;background:var(--surface2);border:1px solid var(--border);overflow:hidden;margin-top:10px}
+.pbar i{display:block;height:100%;background:var(--blue);border-radius:4px;transition:width .5s}
+.pbar.amber i{background:var(--amber)} .pbar.green i{background:var(--green)}
+.prow{display:flex;justify-content:space-between;font-size:.7rem;color:var(--muted);margin-top:5px;font-variant-numeric:tabular-nums}
+.stats4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
+.st{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px 6px;text-align:center}
+.st b{display:block;font-size:1.15rem;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.st span{font-size:.6rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.energy{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:8px 0 10px}
+.energy button{padding:10px 0;border-radius:10px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font:inherit;font-weight:800;font-size:1rem;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.energy button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.modo{font-size:.8rem;line-height:1.45;padding:9px 11px;border-radius:9px;background:var(--surface2);border:1px solid var(--border);margin-bottom:10px}
+.timer{font-size:3.1rem;font-weight:800;letter-spacing:-.04em;text-align:center;font-variant-numeric:tabular-nums;line-height:1;margin:6px 0 4px}
+.timer.run{color:var(--blue)} .timer.over{color:var(--green)}
+.presets{display:flex;gap:6px;justify-content:center;margin:8px 0 12px}
+.presets button{padding:7px 12px;border-radius:20px;border:1px solid var(--border);background:var(--surface2);color:var(--muted);font:inherit;font-size:.78rem;font-weight:700;cursor:pointer}
+.presets button.on{color:var(--text);border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+.brow{display:flex;gap:8px} .brow .btn{flex:1;padding:12px 10px;font-size:.88rem;border-radius:10px}
+.btn.green{background:var(--green);border-color:var(--green)} .btn.red{background:none;color:var(--red);border-color:rgba(239,68,68,.4)}
+.logf{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.logf .full{grid-column:1/-1}
+.logf label{display:block;font-size:.68rem;font-weight:700;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em}
+.alert{border-radius:12px;padding:11px 13px;font-size:.8rem;line-height:1.45;margin-bottom:12px;border:1px solid}
+.alert.red{background:rgba(239,68,68,.08);border-color:rgba(239,68,68,.35)}
+.alert.green{background:rgba(16,185,129,.08);border-color:rgba(16,185,129,.35)}
+.alert.amber{background:rgba(245,158,11,.08);border-color:rgba(245,158,11,.35)}
+.rules{list-style:none;display:flex;flex-direction:column;gap:6px}
+.rules li{font-size:.8rem;line-height:1.4;padding-left:16px;position:relative}
+.rules li::before{content:'';position:absolute;left:2px;top:.5em;width:6px;height:6px;border-radius:2px;background:var(--amber)}
+.prio{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--border);font-size:.84rem}
+.prio:last-child{border-bottom:none}
+.prio.done span{text-decoration:line-through;color:var(--muted)}
+.wkring{display:flex;align-items:center;gap:14px}
+.wkring svg{width:64px;height:64px;flex:none;transform:rotate(-90deg)}
+.wkring circle{fill:none;stroke-width:7}
+.wkdays{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px}
+.wkdays div{text-align:center;font-size:.6rem;color:var(--muted);font-weight:700}
+.wkdays i{display:block;height:26px;border-radius:6px;background:var(--surface2);border:1px solid var(--border);margin-top:3px;position:relative;overflow:hidden}
+.wkdays i b{position:absolute;left:0;right:0;bottom:0;background:var(--blue)}
+.wkdays i.folga{background:repeating-linear-gradient(45deg,var(--surface2),var(--surface2) 4px,var(--border) 4px,var(--border) 6px)}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
+.bdg{border:1px solid var(--border);border-radius:10px;padding:9px 6px;text-align:center;background:var(--surface2);opacity:.45}
+.bdg.on{opacity:1;background:var(--card);border-color:color-mix(in srgb,var(--amber) 45%,var(--border))}
+.bdg b{display:block;font-size:1.1rem} .bdg span{display:block;font-size:.62rem;font-weight:700;color:var(--muted);margin-top:3px;line-height:1.25}
+.chart{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;align-items:end;height:110px;margin-top:8px;position:relative}
+.chart .col2{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px}
+.chart .col2 i{width:100%;border-radius:4px 4px 0 0;background:var(--blue);min-height:2px}
+.chart.att .col2 i{background:var(--pink)}
+.chart .col2 small{font-size:.56rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.chart .tgt{position:absolute;left:0;right:0;border-top:1.5px dashed var(--amber);pointer-events:none}
+.clab{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin-top:3px}
+.clab span{text-align:center;font-size:.55rem;color:var(--muted)}
+.blist .bl{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:.78rem}
+.blist .bl:last-child{border-bottom:none}
+.blist .bl .bt{flex:1;min-width:0} .blist .bl .bt small{display:block;color:var(--muted);font-size:.68rem}
+.menu-btn{display:flex;align-items:center;gap:12px;width:100%;padding:14px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--text);font:inherit;font-size:.9rem;font-weight:700;cursor:pointer;margin-bottom:8px;text-align:left}
+.menu-btn small{display:block;font-size:.72rem;color:var(--muted);font-weight:500;margin-top:2px}
+.menu-btn .mi{font-size:1.3rem;width:28px;text-align:center}
+.ptab{width:100%;border-collapse:collapse;font-size:.76rem}
+.ptab td{padding:8px 6px;border-bottom:1px solid var(--border);vertical-align:top;line-height:1.4}
+.ptab td:first-child{font-weight:700;white-space:nowrap;padding-left:0}
+.xp-pop{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) scale(.8);font-size:2rem;font-weight:900;color:var(--amber);opacity:0;pointer-events:none;z-index:400;transition:all .5s;text-shadow:0 2px 12px rgba(0,0,0,.35)}
+.xp-pop.show{opacity:1;transform:translate(-50%,-80%) scale(1)}
+.seg-in{display:flex;gap:6px;align-items:center}
+details.op-card > summary{cursor:pointer;list-style:none}
+details.op-card > summary::-webkit-details-marker{display:none}
 </style>
 </head>
 <body>
 
 <div class="top-hdr">
-  <div class="brand"><img class="brand-mark" src="/icon.svg" alt="" width="36" height="36"><div class="brand-txt"><h1>MyLife</h1><span class="brand-sub">Elizeu Maniçoba</span></div><button type="button" id="syncBtn" class="sync-btn" data-state="off" aria-label="Sincronização" title="Sincronização"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.5-7.97A5.5 5.5 0 0 1 17 8.5a4.75 4.75 0 0 1 .5 9.5z"/></svg><i class="sdot"></i></button></div>
+  <div class="brand"><img class="brand-mark" src="/icon.svg" alt="" width="36" height="36"><div class="brand-txt"><h1>MyLife</h1><span class="brand-sub">Elizeu Maniçoba</span></div><button type="button" class="lvl-chip" id="lvlChip" aria-label="Nível e campanha"><b id="lvlName">Nv 1 · Recruta</b><span class="lbar"><i id="lvlBar" style="width:0%"></i></span><span id="lvlXp">0 XP</span></button><button type="button" id="syncBtn" class="sync-btn" data-state="off" aria-label="Sincronização" title="Sincronização"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.5-7.97A5.5 5.5 0 0 1 17 8.5a4.75 4.75 0 0 1 .5 9.5z"/></svg><i class="sdot"></i></button></div>
   <div class="tabs">
-    <button class="tab active" data-tab="tarefas"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.5"/></svg></span><span class="tl">Tarefas</span></button>
+    <button class="tab active" data-tab="hoje"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg></span><span class="tl">Hoje</span></button>
+    <button class="tab" data-tab="tarefas"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.5"/></svg></span><span class="tl">Tarefas</span></button>
     <button class="tab" data-tab="habitos"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 .3 1.2 1 2 2 2 0-3-.5-5 1-8z"/></svg></span><span class="tl">Hábitos</span></button>
-    <button class="tab" data-tab="diario"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M9 8h6M9 12h6"/></svg></span><span class="tl">Diário</span></button>
-    <button class="tab" data-tab="projetos"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="5" height="16" rx="1.2"/><rect x="10" y="4" width="5" height="10" rx="1.2"/><rect x="16.5" y="4" width="4" height="13" rx="1.2"/></svg></span><span class="tl">Projetos</span></button>
-    <button class="tab" data-tab="orient"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11h6M9 15h6"/></svg></span><span class="tl">Orientação</span></button>
+    <button class="tab" data-tab="campanha"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg></span><span class="tl">Campanha</span></button>
+    <button class="tab" data-tab="mais"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/></svg></span><span class="tl">Mais</span></button>
+  </div>
+</div>
+
+<!-- ── HOJE (v2) ── -->
+<div id="panel-hoje" class="panel active">
+  <div class="wrap" id="hojeBody"><div class="empty">Carregando…</div></div>
+</div>
+
+<!-- ── CAMPANHA (v2) ── -->
+<div id="panel-campanha" class="panel">
+  <div class="wrap" id="campBody"><div class="empty">Carregando…</div></div>
+</div>
+
+<!-- ── MAIS (v2) ── -->
+<div id="panel-mais" class="panel">
+  <div class="wrap">
+    <button class="menu-btn" data-go="diario"><span class="mi">📓</span><span>Diário livre<small>Registros antigos e anotações soltas</small></span></button>
+    <button class="menu-btn" data-go="projetos"><span class="mi">🗂️</span><span>Projetos<small>Ativo (1) · Obrigações · Incubadora</small></span></button>
+    <button class="menu-btn" data-go="orient"><span class="mi">🔒</span><span>Orientação consolidada<small>Documento protegido por senha</small></span></button>
+
+    <div class="sec-t">Protocolo de atenção</div>
+    <div class="op-card">
+      <div class="op-sub" style="margin:0 0 10px;color:var(--text)">A pergunta que decide: <b>isso é mais útil do que o que eu tinha planejado para agora?</b> “É útil?” quase tudo passa.</div>
+      <table class="ptab">
+        <tr><td>YouTube</td><td>Fora do celular. Histórico apagado e pausado (a tela inicial fica vazia). Só por busca ou link.</td></tr>
+        <tr><td>Instagram</td><td>Fora do celular. Se precisar, só no computador, em horário fixo.</td></tr>
+        <tr><td>Safari/Google</td><td>Sugestões desligadas. Abro sabendo o que vou buscar e fecho quando acho.</td></tr>
+        <tr><td>WhatsApp</td><td>Grupos arquivados e silenciados. Uma leitura por dia, depois do almoço. Conversas com pessoas seguem normais.</td></tr>
+        <tr><td>Notícias</td><td>Um resumo semanal, no fim de semana. O que for decisivo chega até mim.</td></tr>
+        <tr><td>Mercado</td><td>Uma fonte fechada, uma janela nos dias de escritório.</td></tr>
+        <tr><td>Recaída</td><td>Anoto qual app e a hora no debrief. É dado, não culpa.</td></tr>
+      </table>
+      <div class="op-sub" style="margin-top:10px">Toda segunda: registre a média do Tempo de Uso da semana anterior em <b>Campanha</b>. O gráfico mostra a troca entre tela e estudo.</div>
+    </div>
   </div>
 </div>
 
 <!-- ── TAREFAS ── -->
-<div id="panel-tarefas" class="panel active">
+<div id="panel-tarefas" class="panel">
   <div class="wrap">
     <p class="hint">Filtro: <strong>tem nome próprio e data?</strong> Curiosidade e “pode ser útil” não entram aqui. Estrela = prioridade de amanhã (máx. 3, escolhidas no fechamento da noite).</p>
     <div class="qa">
@@ -650,15 +764,19 @@
 
 <script>
   // ── Tabs ──
+  const UNDER_MAIS = ['diario', 'projetos', 'orient'];
   function switchTab(id) {
     document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-    document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === id));
+    document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === id || (t.dataset.tab === 'mais' && UNDER_MAIS.includes(id))));
     document.getElementById('panel-' + id).classList.add('active');
     if (id !== 'projetos') deselect();
     if (id === 'habitos') renderHabits();
+    if (id === 'hoje' && typeof renderHoje === 'function') renderHoje();
+    if (id === 'campanha' && typeof renderCamp === 'function') renderCamp();
     window.scrollTo(0, 0);
   }
   document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => switchTab(t.dataset.tab)));
+  document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.go)));
 
   function esc(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
   function toast(msg) {
@@ -726,6 +844,7 @@
     if (done.length) h += `<details style="margin-top:6px"><summary class="sec-t" style="cursor:pointer">Feitas recentes</summary>${done.map(row).join('')}</details>`;
     host.innerHTML = h;
     renderDiaryTop();
+    if (typeof renderHoje === 'function') renderHoje();
   }
 
   $('tList').addEventListener('click', async e => {
@@ -1238,8 +1357,455 @@
     try { hbDownloads = (window.claude && typeof window.claude.use === 'function') ? await window.claude.use('downloads') : null; } catch (e) { hbDownloads = null; }
   }
 
+  // ══════════ v2 — OPERAÇÃO (Hoje + Campanha) ══════════
+  // Princípios: uma tela de ação; XP só por trabalho real; sequência em semanas
+  // (não em dias); "nunca falhar duas vezes"; temporadas com data de início e fim.
+  const RANKS = ['Recruta', 'Soldado', 'Cabo', '3º Sargento', '2º Sargento', '1º Sargento', 'Subtenente', 'Aspirante', '2º Tenente', '1º Tenente', 'Capitão', 'Major', 'Tenente-Coronel', 'Coronel', 'General de Brigada', 'General de Divisão', 'General de Exército', 'Marechal'];
+  const lvlXP = L => 25 * (L - 1) * L;            // XP acumulado para chegar ao nível L
+  const DEF_META_MIN = 15 * 60;                     // meta semanal padrão: 15 h
+  const TIMER_KEY = 'mylife.timer.v1', SEED_KEY = 'mylife.seed.t1';
+  const MODOS = {
+    1: { t: 'Modo mínimo', d: 'Energia muito baixa. Um bloco de 25 min de revisão ou de questões já vistas. Fazer o mínimo conta.', min: 25 },
+    2: { t: 'Modo leve', d: 'Revisão, flashcards e questões fáceis. Blocos de 25 a 30 min.', min: 30 },
+    3: { t: 'Modo padrão', d: 'Teoria e questões em blocos de 50 min, seguindo as metas do plano.', min: 50 },
+    4: { t: 'Modo pesado', d: 'A matéria nova ou a mais difícil primeiro. Blocos de 50 min.', min: 50 },
+    5: { t: 'Modo ataque', d: 'Energia alta: um bloco longo (90 min) no assunto mais difícil, logo no início.', min: 90 },
+  };
+  const RULES = [
+    'Primeiro o bloco, depois o celular.',
+    'Antes de abrir qualquer coisa: isso é mais útil do que o plano para agora?',
+    'Filtro de entrada: tem nome próprio e data? Se não tem, não entra.',
+    'Grupos e notícias: uma janela por dia, depois do almoço.',
+    'Falhou um dia? Nunca dois seguidos. Um bloco de 25 min salva o dia.',
+  ];
+  const SEED_TEMP = { nome: 'Temporada 1 — Fundação', inicio: '2026-12-01', fim: '2027-01-10', objetivo: 'Base de controle pelas metas do plano de estudos + 30 dias de corte digital.', chefe: 'Prova da Câmara', chefeData: '2026-12-06', metaMin: DEF_META_MIN, createdAt: Date.now() };
+
+  let blocos = new Map(), ops = new Map(), temps = new Map(), atenc = new Map(), dayMin = new Map(), opState = 'connecting';
+  const draft = { missao: null, energia: null, min: null, date: null, tema: null, q: null, ac: null, plan: null, why: null, next: null };
+  let preset = null, rebrief = false, debOpen = null, editTemp = null, armedB = null, actedAt = 0, lastLevel = null, actx = null;
+  const opPath = n => myBase() + '/' + n;
+  const todayS = () => ymd(new Date());
+  const minOn = d => dayMin.get(d) || 0;
+  const weekMin = ws => { let m = 0; for (let i = 0; i < 7; i++) m += minOn(addDays(ws, i)); return m; };
+  const fmtH = m => { m = Math.max(0, Math.round(m || 0)); const h = Math.floor(m / 60), r = m % 60; return h ? h + 'h' + (r ? String(r).padStart(2, '0') : '') : r + ' min'; };
+  const num = v => { const n = parseInt(String(v == null ? '' : v).replace(/\D/g, ''), 10); return isNaN(n) ? 0 : n; };
+  function rebuildDay() { dayMin = new Map(); blocos.forEach(b => { if (b.date) dayMin.set(b.date, (dayMin.get(b.date) || 0) + (+b.min || 0)); }); }
+  function tempOn(d) { let best = null; temps.forEach(x => { if (x.inicio <= d && d <= x.fim && (!best || x.inicio > best.inicio)) best = x; }); return best; }
+  function tempNext(d) { let best = null; temps.forEach(x => { if (x.inicio > d && (!best || x.inicio < best.inicio)) best = x; }); return best; }
+  const metaFor = ws => { const x = tempOn(addDays(ws, 3)); return (x && +x.metaMin) || DEF_META_MIN; };
+  const tempGoal = (x, total) => Math.max(60, Math.round((+x.metaMin || DEF_META_MIN) * total / 7 / 60) * 60);
+  const minIn = (a, b) => { let s = 0; dayMin.forEach((m, d) => { if (d >= a && d <= b) s += m; }); return s; };
+
+  // ── XP e nível ──
+  const blocoXP = b => Math.floor((+b.min || 0) / 5) + (+b.q || 0) + (+b.ac || 0);
+  function weeksHit() {
+    const cur = weekStart(todayS()), dates = [...dayMin.keys()].sort();
+    if (!dates.length) return { hit: 0, streak: 0, best: 0 };
+    const list = [];
+    for (let ws = weekStart(dates[0]); ws <= cur; ws = addDays(ws, 7)) list.push({ ws, ok: weekMin(ws) >= metaFor(ws) });
+    let hit = 0, run = 0, best = 0, streak = 0;
+    list.forEach(w => { if (w.ok) { hit++; run++; best = Math.max(best, run); } else if (w.ws !== cur) run = 0; });
+    for (let i = list.length - 1; i >= 0; i--) { if (list[i].ok) streak++; else if (list[i].ws === cur) continue; else break; }
+    return { hit, streak, best };
+  }
+  function computeXP() {
+    let xp = 0, mins = 0, qs = 0, acs = 0, nb = 0;
+    blocos.forEach(b => { xp += blocoXP(b); mins += +b.min || 0; qs += +b.q || 0; acs += +b.ac || 0; nb++; });
+    ops.forEach(o => { if (o.briefAt) xp += 2; if (o.debriefAt) xp += 3; });
+    const wk = weeksHit(); xp += 25 * wk.hit;
+    return { xp, mins, qs, acs, nb, wk };
+  }
+  function levelOf(xp) { let L = 1; while (xp >= lvlXP(L + 1)) L++; return L; }
+  const rankOf = L => RANKS[Math.min(L, RANKS.length) - 1];
+  function pop(txt) {
+    let el = $('xpPop'); if (!el) { el = document.createElement('div'); el.id = 'xpPop'; el.className = 'xp-pop'; document.body.appendChild(el); }
+    el.textContent = txt; el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), 1300);
+  }
+  function renderLevel() {
+    const { xp } = computeXP(), L = levelOf(xp), a = lvlXP(L), b = lvlXP(L + 1);
+    $('lvlName').textContent = 'Nv ' + L + ' · ' + rankOf(L);
+    $('lvlBar').style.width = Math.round(100 * (xp - a) / (b - a)) + '%';
+    $('lvlXp').textContent = xp + ' / ' + b + ' XP';
+    if (lastLevel !== null && L > lastLevel && Date.now() - actedAt < 6000) { setTimeout(() => pop('Nível ' + L + '!'), 900); toast('Promovido: ' + rankOf(L)); }
+    if (opState === 'ok') lastLevel = L;
+  }
+  $('lvlChip').addEventListener('click', () => switchTab('campanha'));
+
+  // ── Cronômetro (sobrevive a recarregar a página e a bloquear o celular) ──
+  function tGet() { try { return JSON.parse(localStorage.getItem(TIMER_KEY) || 'null'); } catch (e) { return null; } }
+  function tSet(v) { try { v ? localStorage.setItem(TIMER_KEY, JSON.stringify(v)) : localStorage.removeItem(TIMER_KEY); } catch (e) {} }
+  const tElapsed = t => t ? (t.acc || 0) + (t.run ? Date.now() - t.start : 0) : 0;
+  function beep() {
+    try {
+      if (!actx) { const C = window.AudioContext || window.webkitAudioContext; if (C) actx = new C(); }
+      if (actx) {
+        if (actx.state === 'suspended') actx.resume();
+        [0, 0.35, 0.7].forEach(s => {
+          const o = actx.createOscillator(), g = actx.createGain(), t0 = actx.currentTime + s;
+          o.frequency.value = 880; o.connect(g); g.connect(actx.destination);
+          g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.3, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.25);
+          o.start(t0); o.stop(t0 + 0.3);
+        });
+      }
+      if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+    } catch (e) {}
+  }
+  const mmss = ms => { const s = Math.floor(Math.abs(ms) / 1000); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
+  function checkAlarm(tm) {
+    if (tm && tm.run && !tm.alerted && tElapsed(tm) >= tm.dur * 60000) { tm.alerted = true; tSet(tm); beep(); toast('Bloco concluído! Encerre e registre.'); }
+  }
+  function updTimer() {
+    const tm = tGet();
+    document.title = tm && tm.run && !tm.log ? (tm.dur * 60000 - tElapsed(tm) > 0 ? mmss(tm.dur * 60000 - tElapsed(tm)) : '✓ +' + mmss(tm.dur * 60000 - tElapsed(tm))) + ' · MyLife' : 'MyLife — Elizeu Maniçoba';
+    checkAlarm(tm);
+    const el = $('tmr'); if (!el || !tm || tm.log) return;
+    const rem = tm.dur * 60000 - tElapsed(tm);
+    el.textContent = (rem > 0 ? '' : '+') + mmss(rem);
+    el.className = 'timer ' + (rem > 0 ? 'run' : 'over');
+    const sub = $('tmrSub'); if (sub) sub.textContent = !tm.run ? 'Pausado.' : rem > 0 ? 'Foco. Celular longe.' : 'Tempo cumprido. Encerre e registre.';
+  }
+  setInterval(updTimer, 1000);
+
+  // ── Tela HOJE ──
+  function renderHoje() {
+    renderLevel();
+    const host = $('hojeBody'); if (!host || !$('panel-hoje').classList.contains('active')) return;
+    const ae = document.activeElement; if (ae && host.contains(ae) && ae.matches('input, textarea')) return;
+    if (opState !== 'ok') { host.innerHTML = '<div class="empty">' + (opState === 'connecting' ? 'Carregando…' : 'Sem acesso aos dados aqui.') + '</div>'; return; }
+    const t = todayS(), o = ops.get(t) || {}, oy = ops.get(addDays(t, -1)) || {};
+    host.innerHTML = tempCard(t) + neverTwice(t, o, oy) + ((o.briefAt && !rebrief) ? missionCard(o) : briefCard(t, o, oy))
+      + timerCard(o) + todayStats(t) + weekCard(t) + prioCard()
+      + `<div class="op-card"><div class="op-k">Regras do dia</div><ul class="rules">${RULES.map(r => `<li>${esc(r)}</li>`).join('')}</ul></div>`
+      + debriefCard(o);
+    updTimer(); xpPreview();
+  }
+  function tempCard(t) {
+    const x = tempOn(t);
+    if (!x) {
+      const n = tempNext(t);
+      return `<div class="op-card hero"><div class="op-k">Campanha</div><div class="op-h">${n ? 'Pré-temporada' : 'Sem temporada ativa'}</div><div class="op-sub">${n ? esc(n.nome) + ' começa em ' + dm(n.inicio) + '.' : 'Crie uma temporada em Campanha: nome, datas, objetivo e meta semanal.'}</div></div>`;
+    }
+    const total = dayNum(x.fim) - dayNum(x.inicio) + 1, gone = dayNum(t) - dayNum(x.inicio) + 1;
+    const goal = tempGoal(x, total), done = minIn(x.inicio, x.fim);
+    const pct = Math.min(100, Math.round(100 * done / Math.max(1, goal)));
+    let boss = '';
+    if (x.chefe && x.chefeData && x.chefeData >= t) {
+      const dd = dayNum(x.chefeData) - dayNum(t);
+      boss = `<div class="op-sub" style="margin-top:8px">🎯 ${esc(x.chefe)}: ${dd === 0 ? '<b>hoje</b>' : dd === 1 ? '<b>amanhã</b>' : 'em <b>' + dd + ' dias</b>'} (${dm(x.chefeData)})</div>`;
+    }
+    return `<div class="op-card hero"><div class="op-k">${esc(x.nome)}<span class="r">semana ${Math.ceil(gone / 7)} de ${Math.ceil(total / 7)}</span></div>
+      <div class="op-sub" style="color:var(--text);margin:0">${esc(x.objetivo || '')}</div>
+      <div class="pbar"><i style="width:${pct}%"></i></div><div class="prow"><span>${fmtH(done)} estudadas</span><span>meta da temporada ${fmtH(goal)}</span></div>${boss}</div>`;
+  }
+  function neverTwice(t, o, oy) {
+    const y = addDays(t, -1), first = [...dayMin.keys()].sort()[0];
+    if (o.folga) return `<div class="alert amber">🏖️ Folga planejada hoje. Descanso também é plano. <a href="#" data-op="unfolga" style="color:var(--blue)">desfazer</a></div>`;
+    if (!first || first >= y || oy.folga || minOn(y) > 0) return '';
+    return minOn(t) > 0
+      ? `<div class="alert green">✅ Recuperado. Ontem ficou em branco e hoje já tem bloco. É assim que a sequência se mantém.</div>`
+      : `<div class="alert red"><b>Ontem ficou em branco.</b> Regra: nunca dois dias seguidos. Um bloco de 25 min hoje já salva o dia.</div>`;
+  }
+  function briefCard(t, o, oy) {
+    const e = draft.energia || (rebrief ? o.energia : null), m = e ? MODOS[e] : null;
+    const yAct = (oy.aar && oy.aar.next) || ((diary.get(addDays(t, -1)) || {}).act) || '';
+    const sug = draft.missao != null ? draft.missao : (rebrief ? (o.missao || '') : yAct);
+    return `<div class="op-card"><div class="op-k">☀️ Briefing<span class="r">1 minuto</span></div>
+      <div class="op-sub" style="margin:0">Energia agora, de 1 a 5? <span style="opacity:.85">(se quiser, olhe o Body Battery do Garmin)</span></div>
+      <div class="energy">${[1, 2, 3, 4, 5].map(n => `<button data-op="en" data-n="${n}" class="${e === n ? 'on' : ''}" aria-pressed="${e === n}">${n}</button>`).join('')}</div>
+      ${m ? `<div class="modo"><b>${m.t}.</b> ${m.d}</div>` : ''}
+      <div class="fld"><label>Missão do dia <span>(uma frase, com ação física)</span></label>
+      <input class="inp" data-d="missao" maxlength="140" placeholder="ex.: Dir. Adm., meta 14 do plano + 30 questões" value="${escA(sug)}"></div>
+      ${yAct && !rebrief && draft.missao == null ? '<div class="op-sub" style="margin:-6px 0 10px">Veio do debrief de ontem.</div>' : ''}
+      <div class="brow"><button class="btn" data-op="brief">Confirmar missão</button><button class="btn ghost" data-op="folga" style="flex:0 0 auto">Folga</button></div></div>`;
+  }
+  function missionCard(o) {
+    const m = MODOS[o.energia];
+    return `<div class="op-card"><div class="op-k">🎯 Missão de hoje<span class="r">${m ? 'energia ' + o.energia + ' · ' + m.t.replace('Modo ', '') : ''}</span></div>
+      <div class="op-h">${esc(o.missao || '—')}</div>${m ? `<div class="op-sub">${m.d}</div>` : ''}
+      <div style="margin-top:8px"><a href="#" data-op="rebrief" style="font-size:.72rem;color:var(--muted)">refazer briefing</a></div></div>`;
+  }
+  function timerCard(o) {
+    const tm = tGet();
+    if (tm && tm.log) return logCard(tm);
+    if (!tm) {
+      const def = preset || (o.energia && MODOS[o.energia] ? MODOS[o.energia].min : 50);
+      return `<div class="op-card"><div class="op-k">⏱️ Bloco de estudo</div>
+        <div class="timer">${String(def).padStart(2, '0')}:00</div>
+        <div class="presets">${[25, 30, 50, 90].map(n => `<button data-op="pre" data-n="${n}" class="${n === def ? 'on' : ''}">${n} min</button>`).join('')}</div>
+        <div class="brow"><button class="btn" data-op="start" data-n="${def}">Iniciar bloco</button></div>
+        <div style="text-align:center;margin-top:10px"><a href="#" data-op="manual" style="font-size:.74rem;color:var(--muted)">Registrar um bloco feito fora do app</a></div></div>`;
+    }
+    return `<div class="op-card"><div class="op-k">⏱️ Bloco em andamento<span class="r">${tm.dur} min</span></div>
+      <div class="timer run" id="tmr">--:--</div><div class="op-sub" id="tmrSub" style="text-align:center;margin-bottom:12px"></div>
+      <div class="brow">${tm.run ? '<button class="btn ghost" data-op="pause">Pausar</button>' : '<button class="btn" data-op="resume">Retomar</button>'}<button class="btn green" data-op="end">Encerrar e registrar</button></div>
+      ${tm.run ? '' : '<div style="text-align:center;margin-top:10px"><a href="#" data-op="discard" style="font-size:.74rem;color:var(--red)">descartar este bloco</a></div>'}</div>`;
+  }
+  function logCard(tm) {
+    const v = (k, def) => draft[k] != null ? draft[k] : def;
+    return `<div class="op-card"><div class="op-k">📝 Registrar bloco${tm.manual ? '<span class="r">feito fora do app</span>' : ''}</div>
+      <div class="logf">
+        <div><label>Minutos</label><input class="inp" data-d="min" inputmode="numeric" value="${escA(v('min', tm.min || ''))}" placeholder="50"></div>
+        <div><label>Data</label><input class="inp" type="date" data-d="date" value="${escA(v('date', todayS()))}" max="${todayS()}"></div>
+        <div class="full"><label>Assunto ou meta do plano</label><input class="inp" data-d="tema" maxlength="100" placeholder="ex.: Dir. Constitucional, meta 9" value="${escA(v('tema', ''))}"></div>
+        <div><label>Questões feitas</label><input class="inp" data-d="q" inputmode="numeric" placeholder="0" value="${escA(v('q', ''))}"></div>
+        <div><label>Acertos</label><input class="inp" data-d="ac" inputmode="numeric" placeholder="0" value="${escA(v('ac', ''))}"></div>
+      </div>
+      <div class="op-sub" id="xpPrev" style="margin-top:8px"></div>
+      <div class="brow" style="margin-top:10px"><button class="btn green" data-op="save">Salvar bloco</button><button class="btn ghost" data-op="discard" style="flex:0 0 auto">Descartar</button></div></div>`;
+  }
+  function logVals() {
+    const tm = tGet() || {}, min = num(draft.min != null ? draft.min : tm.min), q = num(draft.q), ac = Math.min(q, num(draft.ac));
+    return { min, q, ac };
+  }
+  function xpPreview() { const el = $('xpPrev'); if (!el) return; const v = logVals(); el.textContent = v.min ? 'Vale +' + blocoXP(v) + ' XP.' : ''; }
+  function todayStats(t) {
+    let n = 0, q = 0, ac = 0, m = 0;
+    blocos.forEach(b => { if (b.date === t) { n++; q += +b.q || 0; ac += +b.ac || 0; m += +b.min || 0; } });
+    return `<div class="stats4"><div class="st"><b>${n}</b><span>blocos</span></div><div class="st"><b>${m ? fmtH(m) : '0'}</b><span>foco</span></div><div class="st"><b>${q}</b><span>questões</span></div><div class="st"><b>${q ? Math.round(100 * ac / q) + '%' : '—'}</b><span>acerto</span></div></div>`;
+  }
+  function weekCard(t) {
+    const ws = weekStart(t), m = weekMin(ws), goal = metaFor(ws), pct = Math.min(1, m / goal), wk = weeksHit(), R = 26, C = 2 * Math.PI * R;
+    const days = Array.from({ length: 7 }, (_, i) => {
+      const d = addDays(ws, i), od = ops.get(d) || {}, hgt = d > t ? 0 : Math.min(100, Math.round(100 * minOn(d) / Math.max(1, goal / 5)));
+      return `<div>${WD1[i]}<i class="${od.folga ? 'folga' : ''}"><b style="height:${hgt}%"></b></i></div>`;
+    }).join('');
+    return `<div class="op-card"><div class="op-k">Semana<span class="r">${wk.streak ? '🔥 ' + wk.streak + (wk.streak === 1 ? ' semana' : ' semanas') + ' na meta' : 'sequência começa ao bater a meta'}</span></div>
+      <div class="wkring"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="${R}" stroke="var(--surface2)"/><circle cx="32" cy="32" r="${R}" stroke="${pct >= 1 ? 'var(--green)' : 'var(--blue)'}" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - pct)).toFixed(1)}"/></svg>
+      <div><div class="op-h">${fmtH(m)} <span style="color:var(--muted);font-weight:600;font-size:.85rem">de ${fmtH(goal)}</span></div>
+      <div class="op-sub">${pct >= 1 ? 'Meta da semana batida: +25 XP de bônus.' : 'Faltam ' + fmtH(goal - m) + '. A sequência conta semanas, não dias.'}</div></div></div>
+      <div class="wkdays">${days}</div></div>`;
+  }
+  function prioCard() {
+    const top = [...tasks.values()].filter(x => x.amanha && !x.done);
+    return `<div class="op-card"><div class="op-k">Prioridades<span class="r">${top.length}/3</span></div>${top.length
+      ? top.map(x => `<div class="prio"><button class="chk" data-op="tdone" data-id="${escA(x.id)}" aria-label="Concluir"></button><span>${esc(x.title)}</span></div>`).join('')
+      : '<div class="op-sub" style="margin:0">Nenhuma. Marque até 3 com a estrela em Tarefas, de preferência no debrief da noite.</div>'}</div>`;
+  }
+  function debriefCard(o) {
+    const a = o.aar || {}, done = !!o.debriefAt, open = debOpen != null ? debOpen : (!done && new Date().getHours() >= 17);
+    const v = k => draft[k] != null ? draft[k] : (a[k] || '');
+    return `<details class="op-card" id="debBox"${open ? ' open' : ''}><summary><div class="op-k" style="margin:0">🌙 Debrief<span class="r">${done ? '✓ feito' : '3 linhas · fecha o dia'}</span></div></summary>
+      <div style="margin-top:12px">
+      <div class="fld"><label>Planejado × realizado</label><input class="inp" data-d="plan" maxlength="200" value="${escA(v('plan'))}" placeholder="ex.: planejei 4 blocos, fiz 2"></div>
+      <div class="fld"><label>Por quê? <span>(inclua vazamentos: app e hora)</span></label><input class="inp" data-d="why" maxlength="200" value="${escA(v('why'))}" placeholder="ex.: 40 min no YouTube às 15h"></div>
+      <div class="fld"><label>Amanhã: primeira ação física</label><input class="inp" data-d="next" maxlength="160" value="${escA(v('next'))}" placeholder="ex.: abrir o PDF da meta 15 na pág. 30"></div>
+      <div class="brow"><button class="btn" data-op="debrief">${done ? 'Atualizar debrief' : 'Fechar o dia'}</button></div>
+      <div class="op-sub" style="margin-top:8px">Depois, escolha até 3 prioridades de amanhã com a estrela em Tarefas.</div></div></details>`;
+  }
+
+  // ── Tela CAMPANHA ──
+  function renderCamp(force) {
+    renderLevel();
+    const host = $('campBody'); if (!host || !$('panel-campanha').classList.contains('active')) return;
+    const ae = document.activeElement;
+    if (!force && ((ae && host.contains(ae) && ae.matches('input, textarea, select')) || editTemp)) return;
+    if (opState !== 'ok') { host.innerHTML = '<div class="empty">' + (opState === 'connecting' ? 'Carregando…' : 'Sem acesso aos dados aqui.') + '</div>'; return; }
+    const S = computeXP(), L = levelOf(S.xp), t = todayS();
+    host.innerHTML = `<div class="op-card hero"><div class="op-k">Patente</div><div class="op-h">Nível ${L} · ${rankOf(L)}</div>
+        <div class="pbar amber"><i style="width:${Math.round(100 * (S.xp - lvlXP(L)) / (lvlXP(L + 1) - lvlXP(L)))}%"></i></div>
+        <div class="prow"><span>${S.xp} XP</span><span>${rankOf(L + 1)} em ${lvlXP(L + 1)} XP</span></div>
+        <div class="op-sub" style="margin-top:10px">XP só vem de trabalho real: 1 a cada 5 min de bloco, 1 por questão, +1 por acerto, +2 pelo briefing, +3 pelo debrief e +25 por semana na meta.</div></div>
+      <div class="stats4"><div class="st"><b>${fmtH(S.mins)}</b><span>total</span></div><div class="st"><b>${S.nb}</b><span>blocos</span></div><div class="st"><b>${S.qs}</b><span>questões</span></div><div class="st"><b>${S.qs ? Math.round(100 * S.acs / S.qs) + '%' : '—'}</b><span>acerto</span></div></div>`
+      + tempsSection(t) + charts(t) + attCard(t) + badges(S) + recentBlocks();
+  }
+  function tempsSection(t) {
+    const list = [...temps.values()].sort((a, b) => a.inicio < b.inicio ? 1 : -1);
+    let h = '<div class="sec-t">Temporadas</div>';
+    h += list.map(x => {
+      if (editTemp === x.id) return tempForm(x);
+      const st = x.inicio <= t && t <= x.fim ? 'ativa' : x.inicio > t ? 'futura' : 'encerrada';
+      const total = dayNum(x.fim) - dayNum(x.inicio) + 1, goal = tempGoal(x, total), done = minIn(x.inicio, x.fim);
+      return `<div class="op-card"><div class="op-k">${st}<span class="r"><a href="#" data-op="tedit" data-id="${escA(x.id)}" style="color:var(--blue)">editar</a></span></div>
+        <div class="op-h">${esc(x.nome)}</div><div class="op-sub">${dm(x.inicio)} → ${dm(x.fim)}/${x.fim.slice(0, 4)} · meta ${fmtH(+x.metaMin || DEF_META_MIN)} por semana</div>
+        ${x.objetivo ? `<div class="op-sub">${esc(x.objetivo)}</div>` : ''}${x.chefe ? `<div class="op-sub">🎯 ${esc(x.chefe)}${x.chefeData ? ' · ' + dm(x.chefeData) : ''}</div>` : ''}
+        <div class="pbar"><i style="width:${Math.min(100, Math.round(100 * done / Math.max(1, goal)))}%"></i></div><div class="prow"><span>${fmtH(done)}</span><span>${fmtH(goal)}</span></div></div>`;
+    }).join('');
+    h += editTemp === 'new' ? tempForm({}) : '<button class="btn ghost" data-op="tnew" style="width:100%;margin-bottom:12px">+ Nova temporada</button>';
+    return h;
+  }
+  function tempForm(x) {
+    const hrs = x.metaMin ? Math.round(x.metaMin / 6) / 10 : 15;
+    return `<div class="op-card"><div class="op-k">${x.id ? 'Editar temporada' : 'Nova temporada'}</div>
+      <div class="fld"><label>Nome</label><input class="inp" id="tfNome" maxlength="60" value="${escA(x.nome || '')}" placeholder="ex.: Temporada 2 — Constitucional"></div>
+      <div class="logf"><div><label>Início</label><input class="inp" type="date" id="tfIni" value="${escA(x.inicio || todayS())}"></div><div><label>Fim</label><input class="inp" type="date" id="tfFim" value="${escA(x.fim || addDays(todayS(), 41))}"></div></div>
+      <div class="fld" style="margin-top:10px"><label>Objetivo</label><input class="inp" id="tfObj" maxlength="140" value="${escA(x.objetivo || '')}"></div>
+      <div class="logf"><div class="full"><label>Chefão: prova ou marco, e a data <span style="text-transform:none">(opcional)</span></label></div><div><input class="inp" id="tfChefe" maxlength="60" value="${escA(x.chefe || '')}" placeholder="ex.: Prova X"></div><div><input class="inp" type="date" id="tfChefeD" value="${escA(x.chefeData || '')}"></div></div>
+      <div class="fld" style="margin-top:10px"><label>Meta semanal em horas <span>(o mínimo aceitável, não o ideal)</span></label><input class="inp" id="tfMeta" inputmode="decimal" value="${hrs}"></div>
+      <div class="brow"><button class="btn" data-op="tsave" data-id="${escA(x.id || '')}">Salvar</button><button class="btn ghost" data-op="tcancel" style="flex:0 0 auto">Cancelar</button>${x.id ? `<button class="btn red" data-op="tdel" data-id="${escA(x.id)}" style="flex:0 0 auto">Excluir</button>` : ''}</div></div>`;
+  }
+  function charts(t) {
+    const cur = weekStart(t), weeks = Array.from({ length: 8 }, (_, i) => addDays(cur, (i - 7) * 7));
+    const sm = weeks.map(weekMin), tg = metaFor(cur), mx = Math.max(60, tg, ...sm);
+    const att = weeks.map(w => { const a = atenc.get(w); return a && a.mediaMin != null ? +a.mediaMin : null; });
+    const mxA = Math.max(60, ...att.filter(v => v != null));
+    const lab = weeks.map(w => `<span>${dm(w)}</span>`).join('');
+    const h1 = v => String(Math.round(v / 6) / 10).replace('.', ',');
+    const bars1 = sm.map(m => `<div class="col2"><small>${m ? h1(m) : ''}</small><i style="height:${Math.round(85 * m / mx)}%"></i></div>`).join('');
+    const bars2 = att.map(v => `<div class="col2"><small>${v != null ? h1(v) : ''}</small><i style="height:${v != null ? Math.round(85 * v / mxA) : 0}%${v == null ? ';opacity:0' : ''}"></i></div>`).join('');
+    return `<div class="sec-t">Estudo × tela, últimas 8 semanas</div><div class="op-card">
+      <div class="op-k">Estudo (horas na semana)<span class="r" style="color:var(--amber)">- - meta</span></div>
+      <div class="chart">${bars1}<div class="tgt" style="bottom:${Math.round(85 * tg / mx)}%"></div></div><div class="clab">${lab}</div>
+      <div class="op-k" style="margin-top:16px">Tempo de tela (média diária, horas)</div>
+      <div class="chart att">${bars2}</div><div class="clab">${lab}</div>
+      ${att.every(v => v == null) ? '<div class="op-sub">Ainda sem registro de Tempo de Uso. O primeiro vira a sua linha de base.</div>' : ''}</div>`;
+  }
+  function attCard(t) {
+    const lw = addDays(weekStart(t), -7), a = atenc.get(lw) || {};
+    const med = a.mediaMin != null ? Math.floor(a.mediaMin / 60) + ':' + String(a.mediaMin % 60).padStart(2, '0') : '';
+    return `<div class="op-card"><div class="op-k">Registrar Tempo de Uso</div>
+      <div class="op-sub" style="margin:0 0 10px">No iPhone: Ajustes › Tempo de Uso › Ver Toda a Atividade › Semana. Anote a <b>média diária</b> e os 3 apps do topo. Faça toda segunda.</div>
+      <div class="logf"><div><label>Média diária (h:mm)</label><input class="inp" id="atMed" placeholder="3:20" value="${escA(med)}"></div><div><label>Semana que contém</label><input class="inp" type="date" id="atWs" value="${lw}"></div>
+      <div class="full"><label>3 apps do topo</label><input class="inp" id="atTop" maxlength="80" placeholder="YouTube, Instagram, WhatsApp" value="${escA(a.top || '')}"></div></div>
+      <div class="brow" style="margin-top:10px"><button class="btn" data-op="attsave">Salvar</button></div></div>`;
+  }
+  function badges(S) {
+    const hrs = S.mins / 60, best = S.wk.best;
+    const B = [['⏱️', 10, hrs, 'h de foco'], ['⏱️', 50, hrs, 'h de foco'], ['⏱️', 100, hrs, 'h de foco'], ['⏱️', 250, hrs, 'h de foco'], ['⏱️', 500, hrs, 'h de foco'],
+      ['✍️', 100, S.qs, 'questões'], ['✍️', 500, S.qs, 'questões'], ['✍️', 1000, S.qs, 'questões'], ['✍️', 2500, S.qs, 'questões'], ['✍️', 5000, S.qs, 'questões'],
+      ['🔥', 1, best, 'semana na meta'], ['🔥', 4, best, 'semanas seguidas'], ['🔥', 8, best, 'semanas seguidas'], ['🔥', 12, best, 'semanas seguidas']];
+    const got = B.filter(b => b[2] >= b[1]).length;
+    return `<div class="sec-t">Marcos <span class="n">${got}/${B.length}</span></div><div class="badges" style="margin-bottom:12px">${B.map(b => `<div class="bdg${b[2] >= b[1] ? ' on' : ''}"><b>${b[0]}</b><span>${b[1]} ${b[3]}</span></div>`).join('')}</div>`;
+  }
+  function recentBlocks() {
+    const list = [...blocos.entries()].map(([id, b]) => ({ id, ...b })).sort((a, b) => a.date !== b.date ? (a.date < b.date ? 1 : -1) : (b.at || 0) - (a.at || 0)).slice(0, 15);
+    return `<div class="sec-t">Blocos recentes</div><div class="op-card blist">${list.length ? list.map(b => `<div class="bl"><div class="bt">${esc(b.tema || 'Bloco de estudo')}<small>${dm(b.date)} · ${fmtH(b.min)}${b.q ? ' · ' + b.q + ' questões, ' + Math.round(100 * (b.ac || 0) / b.q) + '% de acerto' : ''} · +${blocoXP(b)} XP</small></div><button class="icon-btn" data-op="bdel" data-id="${escA(b.id)}" aria-label="Excluir bloco">${armedB === b.id ? '<span style="font-size:.7rem;color:var(--red)">excluir?</span>' : '×'}</button></div>`).join('')
+      : '<div class="op-sub" style="margin:0">Nenhum bloco ainda. O primeiro sai da aba Hoje.</div>'}</div>`;
+  }
+  function parseHM(s) {
+    s = String(s || '').trim().toLowerCase(); if (!s) return null;
+    let m = s.match(/^(\d{1,2})\s*[:h]\s*(\d{1,2})?\s*(min)?$/); if (m) return (+m[1]) * 60 + (+(m[2] || 0));
+    m = s.match(/^(\d+(?:[.,]\d+)?)$/); if (m) { const v = parseFloat(m[1].replace(',', '.')); return v <= 24 ? Math.round(v * 60) : Math.round(v); }
+    return null;
+  }
+
+  // ── Ações ──
+  async function onOp(e) {
+    const b = e.target.closest('[data-op]'); if (!b) return;
+    e.preventDefault();
+    if (!db || !uid) { toast('Sem acesso aos dados.'); return; }
+    const op = b.dataset.op, t = todayS(), o = ops.get(t) || {}, opRef = () => db.collection(opPath('operacao')).doc(t);
+    try {
+      if (op === 'en') { draft.energia = Number(b.dataset.n); preset = MODOS[draft.energia].min; renderHoje(); }
+      else if (op === 'brief') {
+        const inp = $('hojeBody').querySelector('[data-d="missao"]'), mis = String(draft.missao != null ? draft.missao : (inp ? inp.value : '')).trim();
+        const en = draft.energia || (rebrief ? o.energia : null);
+        if (!en) { toast('Escolha a energia, de 1 a 5.'); return; }
+        if (!mis) { toast('Escreva a missão do dia.'); return; }
+        const first = !o.briefAt; actedAt = Date.now();
+        rebrief = false; draft.energia = null; draft.missao = null;
+        await opRef().update({ energia: en, missao: mis, briefAt: o.briefAt || Date.now(), folga: false });
+        if (first) pop('+2 XP');
+      }
+      else if (op === 'rebrief') { rebrief = true; draft.energia = o.energia || null; draft.missao = null; renderHoje(); }
+      else if (op === 'folga') { await opRef().update({ folga: true }); toast('Folga registrada. Ela não quebra a regra dos dois dias.'); }
+      else if (op === 'unfolga') { await opRef().update({ folga: false }); }
+      else if (op === 'pre') { preset = Number(b.dataset.n); renderHoje(); }
+      else if (op === 'start') {
+        try { const C = window.AudioContext || window.webkitAudioContext; if (C && !actx) actx = new C(); if (actx && actx.state === 'suspended') actx.resume(); } catch (err) {}
+        tSet({ dur: Number(b.dataset.n) || 50, start: Date.now(), acc: 0, run: true }); renderHoje();
+      }
+      else if (op === 'pause') { const tm = tGet(); if (tm) { tm.acc = tElapsed(tm); tm.run = false; tSet(tm); } renderHoje(); }
+      else if (op === 'resume') { const tm = tGet(); if (tm) { tm.start = Date.now(); tm.run = true; tSet(tm); } renderHoje(); }
+      else if (op === 'end') {
+        const tm = tGet(); if (tm) { tm.acc = tElapsed(tm); tm.run = false; tm.log = true; tm.min = Math.max(1, Math.round(tm.acc / 60000)); tSet(tm); }
+        draft.min = null; renderHoje();
+      }
+      else if (op === 'manual') { tSet({ log: true, manual: true, min: '' }); draft.min = null; renderHoje(); }
+      else if (op === 'discard') { tSet(null); Object.assign(draft, { min: null, date: null, tema: null, q: null, ac: null }); renderHoje(); }
+      else if (op === 'save') {
+        const v = logVals();
+        if (v.min <= 0) { toast('Informe os minutos do bloco.'); return; }
+        if (v.min > 600) { toast('Mais de 10 h num bloco? Confira os minutos.'); return; }
+        const date = draft.date && draft.date <= t ? draft.date : t;
+        const rec = { date, min: v.min, q: v.q, ac: v.ac, tema: String(draft.tema || '').trim(), at: Date.now() };
+        actedAt = Date.now();
+        tSet(null); Object.assign(draft, { min: null, date: null, tema: null, q: null, ac: null }); preset = null;
+        await db.collection(opPath('blocos')).add(rec);
+        pop('+' + blocoXP(rec) + ' XP');
+      }
+      else if (op === 'tdone') { await db.collection(myBase() + '/tarefas').doc(b.dataset.id).update({ done: true, doneAt: Date.now(), amanha: false }); }
+      else if (op === 'debrief') {
+        const a = o.aar || {}, g = k => String(draft[k] != null ? draft[k] : (a[k] || '')).trim();
+        const aar = { plan: g('plan'), why: g('why'), next: g('next') };
+        if (!aar.plan && !aar.why && !aar.next) { toast('Preencha pelo menos uma linha.'); return; }
+        const first = !o.debriefAt; actedAt = Date.now();
+        draft.plan = draft.why = draft.next = null; debOpen = false;
+        await opRef().update({ aar, debriefAt: o.debriefAt || Date.now() });
+        if (first) pop('+3 XP'); toast('Dia fechado. A primeira ação de amanhã já está no briefing.');
+      }
+      else if (op === 'tnew') { editTemp = 'new'; renderCamp(true); }
+      else if (op === 'tedit') { editTemp = b.dataset.id; renderCamp(true); }
+      else if (op === 'tcancel') { editTemp = null; renderCamp(true); }
+      else if (op === 'tsave') {
+        const nome = $('tfNome').value.trim(), ini = $('tfIni').value, fim = $('tfFim').value;
+        const meta = parseFloat(String($('tfMeta').value).replace(',', '.'));
+        if (!nome || !ini || !fim) { toast('Nome, início e fim são obrigatórios.'); return; }
+        if (fim < ini) { toast('O fim vem antes do início.'); return; }
+        const data = { nome, inicio: ini, fim, objetivo: $('tfObj').value.trim(), chefe: $('tfChefe').value.trim(), chefeData: $('tfChefeD').value || '', metaMin: Math.round((meta > 0 ? meta : 15) * 60) };
+        const id = b.dataset.id; editTemp = null;
+        if (id) await db.collection(opPath('temporadas')).doc(id).update(data);
+        else await db.collection(opPath('temporadas')).add({ ...data, createdAt: Date.now() });
+        renderCamp(true); toast('Temporada salva.');
+      }
+      else if (op === 'tdel') {
+        if (!confirm('Excluir esta temporada? Os blocos registrados continuam.')) return;
+        editTemp = null; await db.collection(opPath('temporadas')).doc(b.dataset.id).delete(); renderCamp(true);
+      }
+      else if (op === 'attsave') {
+        const mm = parseHM($('atMed').value), d = $('atWs').value;
+        if (mm == null || mm > 24 * 60) { toast('Use o formato h:mm, por exemplo 3:20.'); return; }
+        if (!d) { toast('Escolha a semana.'); return; }
+        await db.collection(opPath('atencao')).doc(weekStart(d)).set({ mediaMin: mm, top: $('atTop').value.trim(), at: Date.now() });
+        renderCamp(true); toast('Tempo de Uso registrado.');
+      }
+      else if (op === 'bdel') {
+        const id = b.dataset.id;
+        if (armedB !== id) { armedB = id; renderCamp(true); setTimeout(() => { if (armedB === id) { armedB = null; renderCamp(true); } }, 3500); return; }
+        armedB = null; await db.collection(opPath('blocos')).doc(id).delete(); toast('Bloco excluído.');
+      }
+    } catch (err) { toast('Não deu pra salvar agora.'); }
+  }
+  $('hojeBody').addEventListener('click', onOp);
+  $('campBody').addEventListener('click', onOp);
+  $('hojeBody').addEventListener('input', e => {
+    const k = e.target.dataset && e.target.dataset.d;
+    if (k && k in draft) { draft[k] = e.target.value; if (k === 'min' || k === 'q' || k === 'ac') xpPreview(); }
+  });
+  $('hojeBody').addEventListener('change', e => { const k = e.target.dataset && e.target.dataset.d; if (k === 'date') draft.date = e.target.value; });
+  $('hojeBody').addEventListener('toggle', e => { if (e.target.id === 'debBox') debOpen = e.target.open; }, true);
+
+  // ── Dados ──
+  function seedTemp() {
+    try {
+      if (temps.size) { localStorage.setItem(SEED_KEY, '1'); return; }
+      if (localStorage.getItem(SEED_KEY)) return;
+      const S = window.mylifeSync;
+      // Com sincronização ligada, só semeia depois de puxar os dados da nuvem (evita duplicar entre aparelhos).
+      if (S && S.hasToken() && !(S.state === 'idle' && S.last)) return;
+      localStorage.setItem(SEED_KEY, '1');
+      db.collection(opPath('temporadas')).doc('t1').set(SEED_TEMP);
+    } catch (e) {}
+  }
+  function rerenderOps() { renderHoje(); renderCamp(); }
+  async function initOps() {
+    await ready;
+    if (!db || !uid) { opState = 'unavailable'; rerenderOps(); return; }
+    const L = { blocos: 0, operacao: 0, temporadas: 0, atencao: 0 };
+    const loaded = k => { L[k] = 1; if (opState !== 'ok' && Object.values(L).every(Boolean)) { opState = 'ok'; seedTemp(); } rerenderOps(); };
+    const fail = () => { if (opState !== 'ok') { opState = 'error'; rerenderOps(); } };
+    db.collection(opPath('blocos')).onSnapshot(s => { blocos = new Map(); s.docs.forEach(d => blocos.set(d.id, d.data())); rebuildDay(); loaded('blocos'); }, fail);
+    db.collection(opPath('operacao')).onSnapshot(s => { ops = new Map(); s.docs.forEach(d => ops.set(d.id, d.data())); loaded('operacao'); }, fail);
+    db.collection(opPath('temporadas')).onSnapshot(s => { temps = new Map(); s.docs.forEach(d => { const x = d.data(); if (x && x.inicio && x.fim) temps.set(d.id, { id: d.id, ...x }); }); loaded('temporadas'); }, fail);
+    db.collection(opPath('atencao')).onSnapshot(s => { atenc = new Map(); s.docs.forEach(d => atenc.set(d.id, d.data())); loaded('atencao'); }, fail);
+    if (window.mylifeSync) window.mylifeSync.onChange(() => { if (opState === 'ok') seedTemp(); });
+    // Virada do dia com o app aberto: redesenha.
+    let lastDay = todayS();
+    setInterval(() => { if (todayS() !== lastDay) { lastDay = todayS(); rebrief = false; debOpen = null; rerenderOps(); } }, 60000);
+  }
+
   fillDiary(); renderDiaryTop(); renderTasks(); renderHist();
-  renderHabits(); initBoard(); initPersonal(); initHabits();
+  renderHabits(); initBoard(); initPersonal(); initHabits(); initOps();
 </script>
 <script>
 (function(){
