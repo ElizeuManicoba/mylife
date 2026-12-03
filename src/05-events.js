@@ -121,7 +121,26 @@ document.addEventListener('click', async e => {
         await safe(api.upd('ops', T, { energia: en, missao: mis.trim(), briefAt: o.briefAt || Date.now() }));
         if (first) flyXP(2, b); renderAll(true); break;
       }
-      case 'focus-start': setUI('fPreset', Number(b.dataset.n)); startFocus(Number(b.dataset.n)); go('foco'); break;
+      case 'focus-start': if ([25, 30, 50, 90].includes(Number(b.dataset.n))) setUI('fPreset', Number(b.dataset.n)); startFocus(Number(b.dataset.n)); go('foco'); break;
+      // placar e modo dia ruim (3.1)
+      case 'pl-tog': {
+        const pl = { ...placarOf(T) }, k = b.dataset.k, on = !pl[k];
+        if (on) pl[k] = true; else delete pl[k];
+        b.classList.toggle('on', on); if (on) flyXP(1, b);
+        await safe(api.upd('ops', T, { placar: pl }));
+        if (on && PLACAR.every(p => pl[p.id])) toast('Placar completo hoje.');
+        checkLevel(); break;
+      }
+      case 'ruim-on': setUI('ruim', T); window.scrollTo(0, 0); if (R.name !== 'painel') go('painel'); else renderAll(true); break;
+      case 'ruim-off': setUI('ruim', null); renderAll(true); break;
+      case 'coach-save': {
+        const c = {}; $$('[data-coach]').forEach(el => { c[el.dataset.coach] = el.value.trim(); }); c.at = Date.now();
+        await safe(api.upd('ops', T, { coach: c })); const m = $('#coachMsg'); if (m) m.textContent = 'Salvo ✓'; break;
+      }
+      case 'def-save': {
+        await safe(api.upd('cfg', 'perfil', { porque: $('#dfPorque').value.trim(), fuga: $('#dfFuga').value, alertas: $('#dfAlertas').value, updatedAt: Date.now() }));
+        toast('Plano de defesa salvo'); break;
+      }
       // hábitos
       case 'h-tog': toggleHabit(b.dataset.d, id, b); break;
       case 'h-day': setUI('hDate', addDays(UI.hDate && UI.hDate <= T ? UI.hDate : T, Number(b.dataset.n))); renderAll(true); break;

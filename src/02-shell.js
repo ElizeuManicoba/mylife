@@ -34,9 +34,10 @@ window.addEventListener('hashchange', () => { R = parseHash(); closeSide(); rend
 function renderSide() {
   const el = $('#side'); if (!el) return;
   const cur = R.name === 'projeto' ? 'projetos' : R.name;
-  const navItem = it => { const c = it.c ? it.c() : ''; const cls = it.cls ? it.cls() : ''; return `<button class="nav-i${cur === it.r ? ' on' : ''}" data-a="go" data-r="${it.r}">${ic(it.i)}<span>${it.l}</span>${c !== '' && c !== 0 ? `<span class="cnt ${cls}">${c}</span>` : ''}</button>`; };
+  const quiet = ruimOn();
+  const navItem = it => { const c = it.c && !quiet ? it.c() : ''; const cls = it.cls ? it.cls() : ''; return `<button class="nav-i${cur === it.r ? ' on' : ''}" data-a="go" data-r="${it.r}">${ic(it.i)}<span>${it.l}</span>${c !== '' && c !== 0 ? `<span class="cnt ${cls}">${c}</span>` : ''}</button>`; };
   const areas = areasList().map(a => {
-    const n = openTasks().filter(t => t.area === a.id).length;
+    const n = quiet ? 0 : openTasks().filter(t => t.area === a.id).length;
     return `<button class="nav-i${R.name === 'area' && R.id === a.id ? ' on' : ''}" data-a="go" data-r="area" data-id="${esc(a.id)}"><span class="emo">${esc(a.icone || '•')}</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(a.nome)}</span>${n ? `<span class="cnt">${n}</span>` : ''}</button>`;
   }).join('');
   el.innerHTML = `<div class="brand"><div class="brand-mark">EM</div><div><div class="brand-t">MyLife</div><div class="brand-s">Escritório · Elizeu Maniçoba</div></div></div>

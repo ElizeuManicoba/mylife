@@ -6,8 +6,37 @@ function tSet(v) { try { v ? localStorage.setItem(TIMER_KEY, JSON.stringify(v)) 
 const tElapsed = t => t ? (t.acc || 0) + (t.run ? Date.now() - t.start : 0) : 0;
 const mmss = ms => { const s = Math.floor(Math.abs(ms) / 1000); return pad(Math.floor(s / 60)) + ':' + pad(s % 60); };
 
+// ── PLACAR DO DIA (3.1) ──
+function porqueBox() { return `<div class="porque"><div class="eyebrow">Meu porquê</div><div class="pq">${esc(porque())}</div></div>`; }
+function placarCard(opts = {}) {
+  const t = today(), pl = placarOf(t), n = PLACAR.filter(p => pl[p.id]).length, m = placarMes(t);
+  const rows = PLACAR.map(p => `<button class="pl-item${pl[p.id] ? ' on' : ''}" style="--hc:${p.c}" data-a="pl-tog" data-k="${p.id}"><span class="hc">${ic('check')}</span><span class="pl-t"><b>${esc(p.l)}</b><small>${esc(p.d)}</small></span><span class="pl-m">${m.per[p.id]}/${m.days}<small>no mês</small></span></button>`).join('');
+  return `<div class="card placar"><div class="card-h"><div class="h3">${ic('flag', 'sm')}Placar do dia</div><div class="acts"><span class="sub tnum">${m.full} de ${m.days} dias completos em ${MESES[parseD(t).getMonth()]}</span><div class="ring" style="--p:${Math.round(100 * n / PLACAR.length)};--c:var(--green)" data-l="${n}/${PLACAR.length}"></div></div></div>
+    <div class="card-b">${opts.noWhy ? '' : porqueBox()}<div class="pl-grid">${rows}</div><div class="sub" style="margin-top:10px">Conta o mês, não a sequência. Um dia ruim não apaga os outros.</div></div></div>`;
+}
+function ruimView() {
+  const t = today(), o = S.ops.get(t) || {}, c = o.coach || {}, hl = highlights().filter(x => !x.done)[0];
+  const f = (lab, key, ph) => `<div class="field"><label>${lab}</label><input class="inp" data-coach="${key}" value="${esc(c[key] || '')}" placeholder="${esc(ph)}"></div>`;
+  return {
+    html: `<div class="ruim-banner"><div><div class="h1">Modo dia ruim</div><div class="sub" style="margin-top:6px">Hoje não precisa ser perfeito. Só o próximo passo. O resto do escritório fica escondido até você sair daqui.</div></div><button class="btn" data-a="ruim-off">${ic('x', 'sm')}Sair do modo dia ruim</button></div>
+      ${porqueBox()}
+      <div class="dash"><div class="c7 stack">${placarCard({ noWhy: true })}
+        <div class="card"><div class="card-h"><div class="h3">${ic('compass', 'sm')}Autocoaching em 3 passos</div></div><div class="card-b">
+          ${f('1. O que estou sentindo agora? (perceber e aceitar)', 'sinto', 'ex.: cansado, entediado, com vontade de fugir')}
+          ${f('2. Que ferramenta vou usar?', 'ferramenta', 'ex.: timer de 10 min, sair do cômodo, um Pomodoro curto')}
+          ${f('3. O que um bom treinador me diria?', 'frase', 'ex.: faz só 10 minutos; amanhã sobra menos')}
+          <div class="row-g"><button class="btn pri" data-a="coach-save">${ic('check', 'sm')}Salvar</button><span class="sub" id="coachMsg">${c.at ? 'Salvo' : ''}</span></div></div></div></div>
+      <div class="c5 stack">
+        <div class="card"><div class="card-h"><div class="h3">${ic('bolt', 'sm')}Próximo passo</div></div><div class="card-b">${hl ? `<div class="hl" style="margin:0 0 12px"><button class="chk${hl.prio ? ' p' + hl.prio : ''}" data-a="t-done" data-id="${esc(hl.id)}">${ic('check')}</button><div class="t-title" data-a="t-open" data-id="${esc(hl.id)}" style="cursor:pointer">${esc(hl.title)}</div></div>` : ''}<button class="btn pri" data-a="focus-start" data-n="10">${ic('play', 'sm')}Só 10 minutos</button><div class="sub" style="margin-top:8px">Começar pequeno costuma puxar o resto.</div></div></div>
+        <div class="card"><div class="card-h"><div class="h3">${ic('alert', 'sm')}Pensamentos de alerta</div></div><div class="card-b"><div class="sub" style="margin-bottom:8px">Se aparecer um destes, você está num ponto de escolha.</div><div class="row-g">${alertasList().map(x => `<span class="chip today" style="height:26px">${esc(x)}</span>`).join('') || '<span class="sub">Defina no Manual.</span>'}</div></div></div>
+        <div class="card"><div class="card-h"><div class="h3">${ic('sparkle', 'sm')}Cardápio de fuga</div><div class="acts"><a class="card-link" href="#/manual">Editar ${ic('right', 'sm')}</a></div></div><div class="card-b"><div class="sub" style="margin-bottom:8px">Trocar uma fuga ruim por uma boa:</div><ul class="fuga">${fugaList().map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></div>
+      </div></div>`,
+  };
+}
+
 // ── PAINEL ──
 VIEWS.painel = () => {
+  if (ruimOn()) return ruimView();
   const t = today(), hr = new Date().getHours(), o = S.ops.get(t) || {};
   const greet = hr < 5 ? 'Boa madrugada' : hr < 12 ? 'Bom dia' : hr < 18 ? 'Boa tarde' : 'Boa noite';
   const due = dueToday(), od = overdue(), hl = highlights(), ap = activeProjects();
@@ -42,7 +71,7 @@ VIEWS.painel = () => {
   // Hábitos
   const habs = habitsList(), hd = (S.hlog.get(t) || {}).done || {};
   const hn = habs.filter(h => hd[h.id]).length;
-  const habCard = `<div class="card"><div class="card-h"><div class="h3">${ic('flame', 'sm')}Hábitos de hoje</div><div class="acts"><div class="ring" style="--p:${habs.length ? Math.round(100 * hn / habs.length) : 0};--c:var(--green);width:34px;height:34px" data-l="${hn}/${habs.length}"></div></div></div><div class="card-b">${habs.length ? habs.map(h => { const st = habitStats(h); return `<button class="habit-q${hd[h.id] ? ' on' : ''}" style="--hc:${hbColor(h)}" data-a="h-tog" data-d="${t}" data-id="${esc(h.id)}"><span class="hc">${ic('check')}</span><span class="hn">${esc(h.name)}</span><span class="hs">${st.streak ? '🔥 ' + st.streak : ''}</span></button>`; }).join('') : emptyBox('flame', 'Sem hábitos', '<a href="#/habitos">Criar o primeiro</a>')}</div></div>`;
+  const habCard = `<div class="card"><div class="card-h"><div class="h3">${ic('flame', 'sm')}Hábitos de hoje</div><div class="acts"><div class="ring" style="--p:${habs.length ? Math.round(100 * hn / habs.length) : 0};--c:var(--green);width:34px;height:34px" data-l="${hn}/${habs.length}"></div></div></div><div class="card-b">${habs.length ? habs.map(h => { const st = habitStats(h); return `<button class="habit-q${hd[h.id] ? ' on' : ''}" style="--hc:${hbColor(h)}" data-a="h-tog" data-d="${t}" data-id="${esc(h.id)}"><span class="hc">${ic('check')}</span><span class="hn">${esc(h.name)}</span><span class="hs" title="no mês">${st.mN}/${st.mExp}</span></button>`; }).join('') : emptyBox('flame', 'Sem hábitos', '<a href="#/habitos">Criar o primeiro</a>')}</div></div>`;
 
   // Foco
   const tm = tGet();
@@ -61,8 +90,8 @@ VIEWS.painel = () => {
   if (reviewDue()) nudges.push(`<div class="card pad row-g" style="margin-bottom:16px;border-color:var(--amber-bg)">${ic('review')}<div style="flex:1;min-width:200px"><b>Revisão semanal pendente</b><div class="sub">20 minutos para zerar a Entrada, revisar projetos e planejar a semana.</div></div><a class="btn sm" href="#/revisao">Revisar</a></div>`);
 
   return {
-    html: `<div class="hello"><div><div class="h1">${greet}, <span>Elizeu</span>.</div><div class="sub" style="margin-top:6px">${longDate(t).replace(/^./, c => c.toUpperCase())} · ${plural(due.length, 'tarefa', 'tarefas')} para hoje · ${plural(hl.filter(x => !x.done).length, 'destaque', 'destaques')}</div></div><div class="row-g"><a class="btn" href="https://calendar.google.com" target="_blank" rel="noopener">${ic('cal', 'sm')}Agenda</a><button class="btn pri" data-a="capture">${ic('plus', 'sm')}Capturar <span class="kbd hide-m" style="background:rgba(255,255,255,.15);border-color:transparent;color:#fff">N</span></button></div></div>
-      ${nudges.join('')}${kpis}
+    html: `<div class="hello"><div><div class="h1">${greet}, <span>Elizeu</span>.</div><div class="sub" style="margin-top:6px">${longDate(t).replace(/^./, c => c.toUpperCase())} · ${plural(due.length, 'tarefa', 'tarefas')} para hoje · ${plural(hl.filter(x => !x.done).length, 'destaque', 'destaques')}</div></div><div class="row-g"><button class="btn" data-a="ruim-on" title="Mostra só o placar, o autocoaching e o próximo passo">${ic('moon', 'sm')}Dia ruim</button><a class="btn" href="https://calendar.google.com" target="_blank" rel="noopener">${ic('cal', 'sm')}Agenda</a><button class="btn pri" data-a="capture">${ic('plus', 'sm')}Capturar <span class="kbd hide-m" style="background:rgba(255,255,255,.15);border-color:transparent;color:#fff">N</span></button></div></div>
+      ${placarCard()}${nudges.join('')}${kpis}
       <div class="dash"><div class="c8 stack">${planCard}${todayCard}${projCard}</div><div class="c4 stack">${habCard}${focusCard}${depCard}</div></div>`,
     after: () => { updMiniTimer(); },
   };

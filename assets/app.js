@@ -135,9 +135,36 @@ const RULES = [
   'Filtro de entrada: tem nome próprio e data? Se não tem, vai para a Incubadora.',
   'Todo projeto em execução precisa de uma próxima ação.',
   'Delegou ou pediu algo? Vira Pendência com data para cobrar.',
-  'Falhou um dia? Nunca dois seguidos.',
+  'Dia ruim não zera o mês. Falhou um turno? Recomece no próximo e nunca deixe passar dois dias seguidos.',
+  'Celular dorme na sala. Planejar no computador ou no papel; no celular, só capturar.',
   'Sexta, sábado ou domingo: Revisão semanal.',
 ];
+
+// ── Placar e plano de defesa (3.1) ──
+const PORQUE_PADRAO = 'Ser alguém transformado pela educação: que estuda, ensina e ajuda pessoas, por escolha e repetição. Alguém que minha família admira e que eu tenho orgulho de ver no espelho.';
+const PLACAR = [
+  { id: 'quarto', l: 'Celular fora do quarto', d: 'Dormiu carregando na sala', c: '#3B82F6' },
+  { id: 'barreiras', l: 'Barreiras de pé', d: 'Bloqueios e regras intactos', c: '#8B5CF6' },
+  { id: 'limpo', l: 'Dia limpo', d: 'Nenhuma recaída hoje', c: '#10B981' },
+  { id: 'concurso', l: 'Mínimo do concurso', d: '30 min e 10 questões', c: '#F59E0B' },
+];
+const FUGA_PADRAO = ['10 flexões', 'Banho frio', 'Volta de 10 min com o Garmin', 'Ligar para alguém', 'Uma música alta'];
+const ALERTAS_PADRAO = ['“Já que…”', '“Só mais 5 minutos”', '“Eu mereço”', '“Amanhã eu compenso”'];
+const lines = s => String(s || '').split('\n').map(x => x.trim()).filter(Boolean);
+const perfil = () => (S.cfg && S.cfg.get('perfil')) || {};
+const porque = () => (perfil().porque || '').trim() || PORQUE_PADRAO;
+const fugaList = () => perfil().fuga != null ? lines(perfil().fuga) : FUGA_PADRAO;
+const alertasList = () => perfil().alertas != null ? lines(perfil().alertas) : ALERTAS_PADRAO;
+const placarOf = d => (S.ops.get(d) || {}).placar || {};
+const ruimOn = () => UI.ruim === today();
+// placar do mês: conta dias, não sequência
+function placarMes(ref) {
+  const T = ref || today(), first = T.slice(0, 8) + '01', days = diffDays(first, T) + 1;
+  const per = {}; PLACAR.forEach(p => { per[p.id] = 0; });
+  let full = 0;
+  for (let i = 0; i < days; i++) { const pl = placarOf(addDays(first, i)); let all = true; PLACAR.forEach(p => { if (pl[p.id]) per[p.id]++; else all = false; }); if (all) full++; }
+  return { days, full, per };
+}
 
 // ── Preferências locais de interface ──
 const UI = (() => { try { return JSON.parse(localStorage.getItem('mylife.ui.v3') || '{}'); } catch (e) { return {}; } })();
@@ -145,7 +172,7 @@ const saveUI = debounce(() => { try { localStorage.setItem('mylife.ui.v3', JSON.
 const setUI = (k, v) => { UI[k] = v; saveUI(); };
 
 // ── Dados ──
-const COLS = { tasks: 'tarefas', projects: 'projetos', areas: 'areas', pend: 'pendencias', notes: 'notas', inbox: 'entrada', habits: 'habitos', hlog: 'habito_dias', blocks: 'blocos', ops: 'operacao', diary: 'diario', reviews: 'revisoes', atenc: 'atencao' };
+const COLS = { tasks: 'tarefas', projects: 'projetos', areas: 'areas', pend: 'pendencias', notes: 'notas', inbox: 'entrada', habits: 'habitos', hlog: 'habito_dias', blocks: 'blocos', ops: 'operacao', diary: 'diario', reviews: 'revisoes', atenc: 'atencao', cfg: 'config' };
 const S = { ready: false, cards: new Map() };
 Object.keys(COLS).forEach(k => { S[k] = new Map(); });
 let DB = null, BASE = 'data/users/local/app';
@@ -194,7 +221,7 @@ function computeXP() {
   S.blocks.forEach(b => { xp += Math.floor((+b.min || 0) / 5) + (+b.q || 0) + (+b.ac || 0); });
   S.tasks.forEach(t => { if (t.done) xp += 2 + (t.prio === 1 ? 3 : 0); });
   S.hlog.forEach(d => { xp += Object.values(d.done || {}).filter(Boolean).length; });
-  S.ops.forEach(o => { if (o.briefAt) xp += 2; if (o.debriefAt) xp += 3; });
+  S.ops.forEach(o => { if (o.briefAt) xp += 2; if (o.debriefAt) xp += 3; xp += Object.values(o.placar || {}).filter(Boolean).length; });
   S.reviews.forEach(r => { if (r.doneAt) xp += 15; });
   return xp;
 }
@@ -301,9 +328,10 @@ window.addEventListener('hashchange', () => { R = parseHash(); closeSide(); rend
 function renderSide() {
   const el = $('#side'); if (!el) return;
   const cur = R.name === 'projeto' ? 'projetos' : R.name;
-  const navItem = it => { const c = it.c ? it.c() : ''; const cls = it.cls ? it.cls() : ''; return `<button class="nav-i${cur === it.r ? ' on' : ''}" data-a="go" data-r="${it.r}">${ic(it.i)}<span>${it.l}</span>${c !== '' && c !== 0 ? `<span class="cnt ${cls}">${c}</span>` : ''}</button>`; };
+  const quiet = ruimOn();
+  const navItem = it => { const c = it.c && !quiet ? it.c() : ''; const cls = it.cls ? it.cls() : ''; return `<button class="nav-i${cur === it.r ? ' on' : ''}" data-a="go" data-r="${it.r}">${ic(it.i)}<span>${it.l}</span>${c !== '' && c !== 0 ? `<span class="cnt ${cls}">${c}</span>` : ''}</button>`; };
   const areas = areasList().map(a => {
-    const n = openTasks().filter(t => t.area === a.id).length;
+    const n = quiet ? 0 : openTasks().filter(t => t.area === a.id).length;
     return `<button class="nav-i${R.name === 'area' && R.id === a.id ? ' on' : ''}" data-a="go" data-r="area" data-id="${esc(a.id)}"><span class="emo">${esc(a.icone || '•')}</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(a.nome)}</span>${n ? `<span class="cnt">${n}</span>` : ''}</button>`;
   }).join('');
   el.innerHTML = `<div class="brand"><div class="brand-mark">EM</div><div><div class="brand-t">MyLife</div><div class="brand-s">Escritório · Elizeu Maniçoba</div></div></div>
@@ -599,8 +627,37 @@ function tSet(v) { try { v ? localStorage.setItem(TIMER_KEY, JSON.stringify(v)) 
 const tElapsed = t => t ? (t.acc || 0) + (t.run ? Date.now() - t.start : 0) : 0;
 const mmss = ms => { const s = Math.floor(Math.abs(ms) / 1000); return pad(Math.floor(s / 60)) + ':' + pad(s % 60); };
 
+// ── PLACAR DO DIA (3.1) ──
+function porqueBox() { return `<div class="porque"><div class="eyebrow">Meu porquê</div><div class="pq">${esc(porque())}</div></div>`; }
+function placarCard(opts = {}) {
+  const t = today(), pl = placarOf(t), n = PLACAR.filter(p => pl[p.id]).length, m = placarMes(t);
+  const rows = PLACAR.map(p => `<button class="pl-item${pl[p.id] ? ' on' : ''}" style="--hc:${p.c}" data-a="pl-tog" data-k="${p.id}"><span class="hc">${ic('check')}</span><span class="pl-t"><b>${esc(p.l)}</b><small>${esc(p.d)}</small></span><span class="pl-m">${m.per[p.id]}/${m.days}<small>no mês</small></span></button>`).join('');
+  return `<div class="card placar"><div class="card-h"><div class="h3">${ic('flag', 'sm')}Placar do dia</div><div class="acts"><span class="sub tnum">${m.full} de ${m.days} dias completos em ${MESES[parseD(t).getMonth()]}</span><div class="ring" style="--p:${Math.round(100 * n / PLACAR.length)};--c:var(--green)" data-l="${n}/${PLACAR.length}"></div></div></div>
+    <div class="card-b">${opts.noWhy ? '' : porqueBox()}<div class="pl-grid">${rows}</div><div class="sub" style="margin-top:10px">Conta o mês, não a sequência. Um dia ruim não apaga os outros.</div></div></div>`;
+}
+function ruimView() {
+  const t = today(), o = S.ops.get(t) || {}, c = o.coach || {}, hl = highlights().filter(x => !x.done)[0];
+  const f = (lab, key, ph) => `<div class="field"><label>${lab}</label><input class="inp" data-coach="${key}" value="${esc(c[key] || '')}" placeholder="${esc(ph)}"></div>`;
+  return {
+    html: `<div class="ruim-banner"><div><div class="h1">Modo dia ruim</div><div class="sub" style="margin-top:6px">Hoje não precisa ser perfeito. Só o próximo passo. O resto do escritório fica escondido até você sair daqui.</div></div><button class="btn" data-a="ruim-off">${ic('x', 'sm')}Sair do modo dia ruim</button></div>
+      ${porqueBox()}
+      <div class="dash"><div class="c7 stack">${placarCard({ noWhy: true })}
+        <div class="card"><div class="card-h"><div class="h3">${ic('compass', 'sm')}Autocoaching em 3 passos</div></div><div class="card-b">
+          ${f('1. O que estou sentindo agora? (perceber e aceitar)', 'sinto', 'ex.: cansado, entediado, com vontade de fugir')}
+          ${f('2. Que ferramenta vou usar?', 'ferramenta', 'ex.: timer de 10 min, sair do cômodo, um Pomodoro curto')}
+          ${f('3. O que um bom treinador me diria?', 'frase', 'ex.: faz só 10 minutos; amanhã sobra menos')}
+          <div class="row-g"><button class="btn pri" data-a="coach-save">${ic('check', 'sm')}Salvar</button><span class="sub" id="coachMsg">${c.at ? 'Salvo' : ''}</span></div></div></div></div>
+      <div class="c5 stack">
+        <div class="card"><div class="card-h"><div class="h3">${ic('bolt', 'sm')}Próximo passo</div></div><div class="card-b">${hl ? `<div class="hl" style="margin:0 0 12px"><button class="chk${hl.prio ? ' p' + hl.prio : ''}" data-a="t-done" data-id="${esc(hl.id)}">${ic('check')}</button><div class="t-title" data-a="t-open" data-id="${esc(hl.id)}" style="cursor:pointer">${esc(hl.title)}</div></div>` : ''}<button class="btn pri" data-a="focus-start" data-n="10">${ic('play', 'sm')}Só 10 minutos</button><div class="sub" style="margin-top:8px">Começar pequeno costuma puxar o resto.</div></div></div>
+        <div class="card"><div class="card-h"><div class="h3">${ic('alert', 'sm')}Pensamentos de alerta</div></div><div class="card-b"><div class="sub" style="margin-bottom:8px">Se aparecer um destes, você está num ponto de escolha.</div><div class="row-g">${alertasList().map(x => `<span class="chip today" style="height:26px">${esc(x)}</span>`).join('') || '<span class="sub">Defina no Manual.</span>'}</div></div></div>
+        <div class="card"><div class="card-h"><div class="h3">${ic('sparkle', 'sm')}Cardápio de fuga</div><div class="acts"><a class="card-link" href="#/manual">Editar ${ic('right', 'sm')}</a></div></div><div class="card-b"><div class="sub" style="margin-bottom:8px">Trocar uma fuga ruim por uma boa:</div><ul class="fuga">${fugaList().map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></div>
+      </div></div>`,
+  };
+}
+
 // ── PAINEL ──
 VIEWS.painel = () => {
+  if (ruimOn()) return ruimView();
   const t = today(), hr = new Date().getHours(), o = S.ops.get(t) || {};
   const greet = hr < 5 ? 'Boa madrugada' : hr < 12 ? 'Bom dia' : hr < 18 ? 'Boa tarde' : 'Boa noite';
   const due = dueToday(), od = overdue(), hl = highlights(), ap = activeProjects();
@@ -635,7 +692,7 @@ VIEWS.painel = () => {
   // Hábitos
   const habs = habitsList(), hd = (S.hlog.get(t) || {}).done || {};
   const hn = habs.filter(h => hd[h.id]).length;
-  const habCard = `<div class="card"><div class="card-h"><div class="h3">${ic('flame', 'sm')}Hábitos de hoje</div><div class="acts"><div class="ring" style="--p:${habs.length ? Math.round(100 * hn / habs.length) : 0};--c:var(--green);width:34px;height:34px" data-l="${hn}/${habs.length}"></div></div></div><div class="card-b">${habs.length ? habs.map(h => { const st = habitStats(h); return `<button class="habit-q${hd[h.id] ? ' on' : ''}" style="--hc:${hbColor(h)}" data-a="h-tog" data-d="${t}" data-id="${esc(h.id)}"><span class="hc">${ic('check')}</span><span class="hn">${esc(h.name)}</span><span class="hs">${st.streak ? '🔥 ' + st.streak : ''}</span></button>`; }).join('') : emptyBox('flame', 'Sem hábitos', '<a href="#/habitos">Criar o primeiro</a>')}</div></div>`;
+  const habCard = `<div class="card"><div class="card-h"><div class="h3">${ic('flame', 'sm')}Hábitos de hoje</div><div class="acts"><div class="ring" style="--p:${habs.length ? Math.round(100 * hn / habs.length) : 0};--c:var(--green);width:34px;height:34px" data-l="${hn}/${habs.length}"></div></div></div><div class="card-b">${habs.length ? habs.map(h => { const st = habitStats(h); return `<button class="habit-q${hd[h.id] ? ' on' : ''}" style="--hc:${hbColor(h)}" data-a="h-tog" data-d="${t}" data-id="${esc(h.id)}"><span class="hc">${ic('check')}</span><span class="hn">${esc(h.name)}</span><span class="hs" title="no mês">${st.mN}/${st.mExp}</span></button>`; }).join('') : emptyBox('flame', 'Sem hábitos', '<a href="#/habitos">Criar o primeiro</a>')}</div></div>`;
 
   // Foco
   const tm = tGet();
@@ -654,8 +711,8 @@ VIEWS.painel = () => {
   if (reviewDue()) nudges.push(`<div class="card pad row-g" style="margin-bottom:16px;border-color:var(--amber-bg)">${ic('review')}<div style="flex:1;min-width:200px"><b>Revisão semanal pendente</b><div class="sub">20 minutos para zerar a Entrada, revisar projetos e planejar a semana.</div></div><a class="btn sm" href="#/revisao">Revisar</a></div>`);
 
   return {
-    html: `<div class="hello"><div><div class="h1">${greet}, <span>Elizeu</span>.</div><div class="sub" style="margin-top:6px">${longDate(t).replace(/^./, c => c.toUpperCase())} · ${plural(due.length, 'tarefa', 'tarefas')} para hoje · ${plural(hl.filter(x => !x.done).length, 'destaque', 'destaques')}</div></div><div class="row-g"><a class="btn" href="https://calendar.google.com" target="_blank" rel="noopener">${ic('cal', 'sm')}Agenda</a><button class="btn pri" data-a="capture">${ic('plus', 'sm')}Capturar <span class="kbd hide-m" style="background:rgba(255,255,255,.15);border-color:transparent;color:#fff">N</span></button></div></div>
-      ${nudges.join('')}${kpis}
+    html: `<div class="hello"><div><div class="h1">${greet}, <span>Elizeu</span>.</div><div class="sub" style="margin-top:6px">${longDate(t).replace(/^./, c => c.toUpperCase())} · ${plural(due.length, 'tarefa', 'tarefas')} para hoje · ${plural(hl.filter(x => !x.done).length, 'destaque', 'destaques')}</div></div><div class="row-g"><button class="btn" data-a="ruim-on" title="Mostra só o placar, o autocoaching e o próximo passo">${ic('moon', 'sm')}Dia ruim</button><a class="btn" href="https://calendar.google.com" target="_blank" rel="noopener">${ic('cal', 'sm')}Agenda</a><button class="btn pri" data-a="capture">${ic('plus', 'sm')}Capturar <span class="kbd hide-m" style="background:rgba(255,255,255,.15);border-color:transparent;color:#fff">N</span></button></div></div>
+      ${placarCard()}${nudges.join('')}${kpis}
       <div class="dash"><div class="c8 stack">${planCard}${todayCard}${projCard}</div><div class="c4 stack">${habCard}${focusCard}${depCard}</div></div>`,
     after: () => { updMiniTimer(); },
   };
@@ -897,7 +954,7 @@ VIEWS.foco = () => {
         <div class="card"><div class="card-h"><div class="h3">${ic('flag', 'sm')}Metas semanais</div><div class="acts"><a class="card-link" href="#/config">Definir ${ic('right', 'sm')}</a></div></div><div class="card-b">${metas || '<div class="empty sm">Defina metas de foco nos departamentos.</div>'}</div></div></div></div>
       <div class="dash" style="margin-top:16px"><div class="c6"><div class="card"><div class="card-h"><div class="h3">${ic('clock', 'sm')}Blocos recentes</div><div class="acts"><span class="sub">hoje: ${fmtH(focusMin(T, T))} em ${plural(tb.length, 'bloco', 'blocos')}</span></div></div><div class="card-b">${recent.length ? recent.map(b => `<div class="task"><div class="t-main"><div class="t-title">${esc(b.tema || 'Bloco de foco')}</div><div class="t-meta"><span class="chip">${relDate(b.date)}</span><span class="chip">${fmtH(b.min)}</span>${areaChip(blockArea(b))}${b.q ? `<span class="chip">${b.q} questões · ${Math.round(100 * (b.ac || 0) / b.q)}%</span>` : ''}</div></div><div class="t-acts"><button class="ibtn danger" data-a="f-del" data-id="${esc(b.id)}">${ic('trash', 'sm')}</button></div></div>`).join('') : emptyBox('clock', 'Nenhum bloco ainda', 'Comece com 25 minutos.')}</div></div></div>
       <div class="c6"><div class="card"><div class="card-h"><div class="h3">${ic('sparkle', 'sm')}Patente</div></div><div class="card-b"><div class="row-g"><div class="lvl-badge" style="width:52px;height:52px;font-size:1.3rem;border-radius:14px">${L}</div><div style="flex:1;min-width:160px"><div class="h2">${rankOf(L)}</div><div class="sub">${xp} XP · ${rankOf(L + 1)} em ${lvlXP(L + 1)} XP</div><div class="prog" style="margin-top:8px;--pc:var(--amber)"><i style="width:${Math.round(100 * (xp - lvlXP(L)) / (lvlXP(L + 1) - lvlXP(L)))}%"></i></div></div></div>
-        <div class="sub" style="margin-top:14px;line-height:1.6">XP: 1 a cada 5 min de foco · 1 por questão, +1 por acerto · 2 por tarefa concluída (+3 se P1) · 1 por hábito · 2 pelo plano do dia · 3 pelo fechamento · 15 pela revisão semanal.</div>
+        <div class="sub" style="margin-top:14px;line-height:1.6">XP: 1 a cada 5 min de foco · 1 por questão, +1 por acerto · 2 por tarefa concluída (+3 se P1) · 1 por hábito · 2 pelo plano do dia · 3 pelo fechamento · 15 pela revisão semanal · 1 por item do placar. O XP só soma: nunca cai por um dia ruim.</div>
         <div class="eyebrow" style="margin:16px 0 8px">Marcos</div><div class="row-g">${B.map(b => `<span class="chip ${b[2] >= b[1] ? 'ok' : ''}" style="height:26px;${b[2] >= b[1] ? '' : 'opacity:.5'}">${b[0]} ${b[1]} ${b[3]}</span>`).join('')}</div></div></div></div></div>`,
     after: updFocusDial,
   };
@@ -947,8 +1004,18 @@ function habitStats(h) {
   }
   const created = h.createdAt ? ymd(new Date(h.createdAt)) : T, win = Math.max(1, Math.min(30, diffDays(created, T) + 1));
   let n = 0; for (let i = 0; i < win; i++) if (done(addDays(T, -i))) n++;
-  return { streak, best: Math.max(best, streak), unit, pct: Math.min(100, Math.round(100 * n / Math.max(1, tg / 7 * win))) };
+  // mês: dias feitos / dias esperados até hoje (conta o mês, não a sequência)
+  const mo = monthCount(h, T), pm = addDays(T.slice(0, 8) + '01', -1), mp = monthCount(h, pm);
+  return { streak, best: Math.max(best, streak), unit, pct: Math.min(100, Math.round(100 * n / Math.max(1, tg / 7 * win))), mN: mo.n, mExp: mo.exp, mPct: mo.pct, prevPct: mp.pct };
 }
+function monthCount(h, ref) {
+  const tg = hbTarget(h), first = ref.slice(0, 8) + '01', created = h.createdAt ? ymd(new Date(h.createdAt)) : first;
+  const from = created > first ? created : first; if (from > ref) return { n: 0, exp: 0, pct: 0 };
+  const days = diffDays(from, ref) + 1; let n = 0; for (let i = 0; i < days; i++) if (isDone(addDays(from, i), h.id)) n++;
+  const exp = Math.max(1, Math.round(tg / 7 * days));
+  return { n, exp, pct: Math.min(100, Math.round(100 * n / exp)) };
+}
+const hstMonth = st => `<div class="hst"><div><b>${st.mN}/${st.mExp}</b>este mês</div><div><b>${st.mPct}%</b>do mês</div><div><b>${st.prevPct}%</b>mês passado</div></div>`;
 const hbQueue = {};
 function toggleHabit(d, id, btn) {
   const cur = { ...((S.hlog.get(d) || {}).done || {}) }, on = !cur[id];
@@ -957,7 +1024,7 @@ function toggleHabit(d, id, btn) {
   if (on) flyXP(1, btn);
   hbQueue[d] = (hbQueue[d] || Promise.resolve()).then(() => api.set('hlog', d, { done: cur, updatedAt: Date.now() })).catch(() => toast('Não deu pra salvar agora.'));
 }
-const streakTxt = st => st.streak ? '🔥 ' + st.streak + (st.unit === 'd' ? (st.streak === 1 ? ' dia' : ' dias') : (st.streak === 1 ? ' sem.' : ' sem.')) : '';
+const streakTxt = st => st.mExp ? st.mN + '/' + st.mExp + ' no mês' : '';
 VIEWS.habitos = () => {
   const v = UI.hView || 'hoje', T = today(), hs = habitsList();
   const d = UI.hDate && UI.hDate <= T ? UI.hDate : T;
@@ -968,10 +1035,10 @@ VIEWS.habitos = () => {
   } else if (v === 'semana') {
     const ws = UI.hWeek && UI.hWeek <= weekStart(T) ? UI.hWeek : weekStart(T);
     body = `<div class="row-g" style="margin-bottom:14px"><button class="btn icon sm" data-a="h-week" data-n="-7">${ic('left', 'sm')}</button><b style="min-width:200px;text-align:center">${dm(ws)} – ${dm(addDays(ws, 6))}</b><button class="btn icon sm" data-a="h-week" data-n="7" ${ws >= weekStart(T) ? 'disabled' : ''}>${ic('right', 'sm')}</button></div>
-      <div class="hgrid">${hs.map(h => { const st = habitStats(h), wc = weekCount(h, ws), tg = hbTarget(h); return `<div class="hcard" style="--hc:${hbColor(h)}"><div class="hh"><span class="hd"></span><span class="hn">${esc(h.name)}</span><span class="chip ${wc >= tg ? 'ok' : ''}">${wc}/${tg}</span></div><div class="wkdots">${[0, 1, 2, 3, 4, 5, 6].map(i => { const dd = addDays(ws, i), on = isDone(dd, h.id); return `<div class="wd${dd === T ? ' t' : ''}">${WD1[i]}<button class="${on ? 'on' : ''}" data-a="h-tog" data-d="${dd}" data-id="${esc(h.id)}" ${dd > T ? 'disabled' : ''}>${ic('check')}</button></div>`; }).join('')}</div><div class="hst"><div><b>${st.streak}</b>sequência</div><div><b>${st.best}</b>recorde</div><div><b>${st.pct}%</b>30 dias</div></div></div>`; }).join('') || emptyBox('flame', 'Nenhum hábito', '')}</div>`;
+      <div class="hgrid">${hs.map(h => { const st = habitStats(h), wc = weekCount(h, ws), tg = hbTarget(h); return `<div class="hcard" style="--hc:${hbColor(h)}"><div class="hh"><span class="hd"></span><span class="hn">${esc(h.name)}</span><span class="chip ${wc >= tg ? 'ok' : ''}">${wc}/${tg}</span></div><div class="wkdots">${[0, 1, 2, 3, 4, 5, 6].map(i => { const dd = addDays(ws, i), on = isDone(dd, h.id); return `<div class="wd${dd === T ? ' t' : ''}">${WD1[i]}<button class="${on ? 'on' : ''}" data-a="h-tog" data-d="${dd}" data-id="${esc(h.id)}" ${dd > T ? 'disabled' : ''}>${ic('check')}</button></div>`; }).join('')}</div>${hstMonth(st)}</div>`; }).join('') || emptyBox('flame', 'Nenhum hábito', '')}</div>`;
   } else if (v === 'mapa') {
     const W = 20, start = addDays(weekStart(T), -7 * (W - 1));
-    body = `<div class="hgrid">${hs.map(h => { const st = habitStats(h); let cells = ''; for (let w = 0; w < W; w++) for (let i = 0; i < 7; i++) { const dd = addDays(start, w * 7 + i); cells += `<i class="${isDone(dd, h.id) ? 'on' : ''}${dd > T ? ' fut' : ''}" title="${dm(dd)}"></i>`; } return `<div class="hcard" style="--hc:${hbColor(h)}"><div class="hh"><span class="hd"></span><span class="hn">${esc(h.name)}</span><span class="streak" style="color:var(--amber);font-weight:700;font-size:.8rem">${streakTxt(st)}</span></div><div class="heat">${cells}</div><div class="hst"><div><b>${st.streak}</b>sequência</div><div><b>${st.best}</b>recorde</div><div><b>${st.pct}%</b>30 dias</div></div></div>`; }).join('') || emptyBox('flame', 'Nenhum hábito', '')}</div>`;
+    body = `<div class="hgrid">${hs.map(h => { const st = habitStats(h); let cells = ''; for (let w = 0; w < W; w++) for (let i = 0; i < 7; i++) { const dd = addDays(start, w * 7 + i); cells += `<i class="${isDone(dd, h.id) ? 'on' : ''}${dd > T ? ' fut' : ''}" title="${dm(dd)}"></i>`; } return `<div class="hcard" style="--hc:${hbColor(h)}"><div class="hh"><span class="hd"></span><span class="hn">${esc(h.name)}</span><span class="streak" style="color:var(--amber);font-weight:700;font-size:.8rem">${streakTxt(st)}</span></div><div class="heat">${cells}</div>${hstMonth(st)}</div>`; }).join('') || emptyBox('flame', 'Nenhum hábito', '')}</div>`;
   } else if (v === 'gerenciar') {
     body = `<div class="card pad" style="max-width:760px">${hs.map((h, i) => `<div class="area-ed" style="grid-template-columns:44px 1fr 150px auto"><input type="color" value="${hbColor(h)}" data-hf="color" data-id="${esc(h.id)}" aria-label="Cor"><input class="inp" value="${esc(h.name)}" data-hf="name" data-id="${esc(h.id)}" maxlength="40"><select class="sel" data-hf="target" data-id="${esc(h.id)}">${[7, 6, 5, 4, 3, 2, 1].map(n => `<option value="${n}"${hbTarget(h) === n ? ' selected' : ''}>${n === 7 ? 'Diário' : n + '× por semana'}</option>`).join('')}</select><div class="row-g" style="gap:2px"><button class="ibtn" data-a="h-move" data-id="${esc(h.id)}" data-n="-1" ${i ? '' : 'disabled'}>${ic('up', 'sm')}</button><button class="ibtn" data-a="h-move" data-id="${esc(h.id)}" data-n="1" ${i < hs.length - 1 ? '' : 'disabled'}>${ic('down', 'sm')}</button><button class="ibtn danger" data-a="h-arch" data-id="${esc(h.id)}" title="Arquivar (o histórico fica)">${ic('archive', 'sm')}</button></div></div>`).join('')}
       <div class="row-g" style="margin-top:14px"><input class="inp" id="hbNew" placeholder="Novo hábito, ex.: Ler 20 páginas" maxlength="40" style="flex:1;min-width:200px"><select class="sel" id="hbNewT" style="width:150px">${[7, 6, 5, 4, 3, 2, 1].map(n => `<option value="${n}">${n === 7 ? 'Diário' : n + '× por semana'}</option>`).join('')}</select><button class="btn pri" data-a="h-add">${ic('plus', 'sm')}Adicionar</button></div></div>`;
@@ -1014,7 +1081,7 @@ function lockCanvas() {
     days.forEach((d, k) => { const dx = dotsX + k * (dotD + dotGap) + dotD / 2;
       if (isDone(d, h.id)) { x.fillStyle = colr; x.beginPath(); x.arc(dx, cy, dotD / 2, 0, Math.PI * 2); x.fill(); } else { x.lineWidth = 4; x.strokeStyle = 'rgba(230,237,243,0.22)'; x.beginPath(); x.arc(dx, cy, dotD / 2 - 2, 0, Math.PI * 2); x.stroke(); }
       if (k === 6) { x.lineWidth = 3; x.strokeStyle = 'rgba(230,237,243,0.6)'; x.beginPath(); x.arc(dx, cy, dotD / 2 + 8, 0, Math.PI * 2); x.stroke(); } });
-    x.textAlign = 'right'; x.font = '600 36px ' + FONT; x.fillStyle = st.streak ? '#F59E0B' : '#7D8590'; x.fillText(st.streak ? '🔥 ' + st.streak + (st.unit === 'd' ? 'd' : 'sem') : '–', innerR, cy);
+    x.textAlign = 'right'; x.font = '600 36px ' + FONT; x.fillStyle = st.mPct >= 80 ? '#10B981' : st.mPct >= 50 ? '#F59E0B' : '#7D8590'; x.fillText(st.mExp ? st.mPct + '% mês' : '–', innerR, cy);
   });
   const now = new Date(); x.textBaseline = 'alphabetic'; x.textAlign = 'left'; x.font = '500 28px ' + FONT; x.fillStyle = '#7D8590';
   x.fillText('Atualizado ' + WD3[wdIdx(T)] + ', ' + dm(T) + ' às ' + pad(now.getHours()) + ':' + pad(now.getMinutes()), innerL, y0 + panelH - 40);
@@ -1131,7 +1198,13 @@ VIEWS.manual = () => ({
   html: `<div class="page-head"><div><div class="h1">Manual do escritório</div><div class="sub">As regras que fazem o sistema funcionar e o protocolo de atenção.</div></div></div>
     <div class="dash"><div class="c7 stack"><div class="card"><div class="card-h"><div class="h3">${ic('compass', 'sm')}Regras do escritório</div></div><div class="card-b"><ul class="rules">${RULES.map((r, i) => `<li data-n="${i + 1}">${esc(r)}</li>`).join('')}</ul></div></div>
       <div class="card"><div class="card-h"><div class="h3">${ic('eye', 'sm')}Protocolo de atenção</div></div><div class="card-b"><div class="sub" style="margin-bottom:10px;color:var(--text2)">A pergunta que decide: <b>isso é mais útil do que o que eu tinha planejado para agora?</b> “É útil?” quase tudo passa.</div>
-        <table class="ptable"><tr><td>YouTube</td><td>Fora do celular. Histórico apagado e pausado (a tela inicial fica vazia). Só por busca ou link.</td></tr><tr><td>Instagram</td><td>Fora do celular. Se precisar, no computador, em horário fixo.</td></tr><tr><td>Safari/Google</td><td>Sugestões desligadas. Abro sabendo o que vou buscar e fecho quando acho.</td></tr><tr><td>WhatsApp</td><td>Grupos arquivados e silenciados. Uma leitura por dia, depois do almoço.</td></tr><tr><td>Notícias</td><td>Um resumo semanal. O que for decisivo chega até mim.</td></tr><tr><td>Mercado</td><td>Uma fonte fechada, uma janela nos dias de escritório.</td></tr><tr><td>Recaída</td><td>Anoto app e hora no fechamento do dia. É dado, não culpa.</td></tr></table></div></div></div>
+        <table class="ptable"><tr><td>YouTube</td><td>Fora do celular. Histórico apagado e pausado (a tela inicial fica vazia). Só por busca ou link.</td></tr><tr><td>Instagram</td><td>Fora do celular. Se precisar, no computador, em horário fixo.</td></tr><tr><td>Safari/Google</td><td>Sugestões desligadas. Abro sabendo o que vou buscar e fecho quando acho.</td></tr><tr><td>WhatsApp</td><td>Grupos arquivados e silenciados. Uma leitura por dia, depois do almoço.</td></tr><tr><td>Notícias</td><td>Um resumo semanal. O que for decisivo chega até mim.</td></tr><tr><td>Mercado</td><td>Uma fonte fechada, uma janela nos dias de escritório.</td></tr><tr><td>Recaída</td><td>Anoto app e hora no fechamento do dia. É dado, não culpa.</td></tr></table></div></div>
+    <div class="card"><div class="card-h"><div class="h3">${ic('flag', 'sm')}Plano de defesa</div><div class="acts"><span class="sub">aparece no Painel e no Modo dia ruim</span></div></div><div class="card-b">
+      <div class="field"><label>Meu porquê</label><textarea class="ta" id="dfPorque" style="min-height:70px">${esc(porque())}</textarea></div>
+      <div class="field"><label>Cardápio de fuga (um por linha)</label><textarea class="ta" id="dfFuga" style="min-height:110px">${esc(fugaList().join('\n'))}</textarea></div>
+      <div class="field"><label>Pensamentos de alerta (um por linha)</label><textarea class="ta" id="dfAlertas" style="min-height:90px">${esc(alertasList().join('\n'))}</textarea></div>
+      <div class="sub" style="margin-bottom:10px">Os dados deste app sincronizam sem criptografia. Regras pessoais sensíveis ficam só na Orientação protegida por senha.</div>
+      <div class="row-g"><button class="btn pri" data-a="def-save">${ic('check', 'sm')}Salvar plano</button></div></div></div></div>
     <div class="c5 stack"><div class="card"><div class="card-h"><div class="h3">${ic('lock', 'sm')}Orientação consolidada</div></div><div class="card-b" id="orBox">${orientHTML || `<div class="sub" style="margin-bottom:10px">Conteúdo protegido por senha.</div><div class="row-g"><input class="inp" type="password" id="orPass" placeholder="Senha" style="flex:1" autocomplete="current-password"><button class="btn pri" data-a="or-open">Abrir</button></div><div class="sub" id="orErr" style="color:var(--red);margin-top:8px"></div>`}</div></div>
       <div class="card"><div class="card-h"><div class="h3">${ic('bolt', 'sm')}Atalhos</div></div><div class="card-b"><div class="kbd-list"><span class="kbd">N</span><span>Capturar (tarefa, nota, pendência…)</span><span class="kbd">⌘K</span><span>Buscar e comandar</span><span class="kbd">/</span><span>Buscar</span><span class="kbd">Esc</span><span>Fechar painel</span><span class="kbd">hoje · sex · 12/03</span><span>Prazo ao digitar a tarefa</span><span class="kbd">!1 !2 !3</span><span>Prioridade</span><span class="kbd">#xp</span><span>Departamento</span><span class="kbd">@nome</span><span>Pessoa (em pendências)</span></div></div></div></div></div>`,
 });
@@ -1156,7 +1229,7 @@ VIEWS.config = () => {
       <div class="c5 stack"><div class="card"><div class="card-h"><div class="h3">${ic('cloud', 'sm')}Sincronização</div><div class="acts"><span class="sync-dot" data-s="${Y ? Y.state : 'off'}"></span></div></div><div class="card-b"><div class="sub" style="margin-bottom:12px">${esc(stl)}</div><div class="sub" style="margin-bottom:12px">Os dados ficam no repositório privado <b>ElizeuManicoba/mylife-data</b>. Cole o token uma vez em cada aparelho. <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Criar token</a> (só esse repositório, Contents: Read and write).</div>
         <div class="row-g"><input class="inp" type="password" id="syTok" placeholder="github_pat_…" autocomplete="off" style="flex:1;min-width:160px"><button class="btn pri" data-a="sy-save">Salvar</button></div>${Y && Y.hasToken() ? `<div class="row-g" style="margin-top:10px"><button class="btn sm" data-a="sy-now">${ic('cloud', 'sm')}Sincronizar agora</button><button class="btn sm danger" data-a="sy-del">Remover token</button></div>` : ''}</div></div>
         <div class="card"><div class="card-h"><div class="h3">${ic('sun', 'sm')}Aparência</div></div><div class="card-b"><div class="seg">${[['auto', 'Automático'], ['dark', 'Escuro'], ['light', 'Claro']].map(([k, l]) => `<button class="${th === k ? 'on' : ''}" data-a="theme-set" data-k="${k}">${l}</button>`).join('')}</div></div></div>
-        <div class="card"><div class="card-h"><div class="h3">Sobre</div></div><div class="card-b sub">MyLife 3.0 · escritório virtual. Compromissos ficam no Google Agenda; todo o resto, aqui.</div></div></div></div>`,
+        <div class="card"><div class="card-h"><div class="h3">Sobre</div></div><div class="card-b sub">MyLife 3.1 · escritório virtual com placar do dia e modo dia ruim. Compromissos ficam no Google Agenda; todo o resto, aqui.</div></div></div></div>`,
   };
 };
 // ═══════════ 05 · GAVETAS, EVENTOS, ARRASTAR, INICIALIZAÇÃO ═══════════
@@ -1282,7 +1355,26 @@ document.addEventListener('click', async e => {
         await safe(api.upd('ops', T, { energia: en, missao: mis.trim(), briefAt: o.briefAt || Date.now() }));
         if (first) flyXP(2, b); renderAll(true); break;
       }
-      case 'focus-start': setUI('fPreset', Number(b.dataset.n)); startFocus(Number(b.dataset.n)); go('foco'); break;
+      case 'focus-start': if ([25, 30, 50, 90].includes(Number(b.dataset.n))) setUI('fPreset', Number(b.dataset.n)); startFocus(Number(b.dataset.n)); go('foco'); break;
+      // placar e modo dia ruim (3.1)
+      case 'pl-tog': {
+        const pl = { ...placarOf(T) }, k = b.dataset.k, on = !pl[k];
+        if (on) pl[k] = true; else delete pl[k];
+        b.classList.toggle('on', on); if (on) flyXP(1, b);
+        await safe(api.upd('ops', T, { placar: pl }));
+        if (on && PLACAR.every(p => pl[p.id])) toast('Placar completo hoje.');
+        checkLevel(); break;
+      }
+      case 'ruim-on': setUI('ruim', T); window.scrollTo(0, 0); if (R.name !== 'painel') go('painel'); else renderAll(true); break;
+      case 'ruim-off': setUI('ruim', null); renderAll(true); break;
+      case 'coach-save': {
+        const c = {}; $$('[data-coach]').forEach(el => { c[el.dataset.coach] = el.value.trim(); }); c.at = Date.now();
+        await safe(api.upd('ops', T, { coach: c })); const m = $('#coachMsg'); if (m) m.textContent = 'Salvo ✓'; break;
+      }
+      case 'def-save': {
+        await safe(api.upd('cfg', 'perfil', { porque: $('#dfPorque').value.trim(), fuga: $('#dfFuga').value, alertas: $('#dfAlertas').value, updatedAt: Date.now() }));
+        toast('Plano de defesa salvo'); break;
+      }
       // hábitos
       case 'h-tog': toggleHabit(b.dataset.d, id, b); break;
       case 'h-day': setUI('hDate', addDays(UI.hDate && UI.hDate <= T ? UI.hDate : T, Number(b.dataset.n))); renderAll(true); break;

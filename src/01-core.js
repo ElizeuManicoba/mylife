@@ -132,9 +132,36 @@ const RULES = [
   'Filtro de entrada: tem nome próprio e data? Se não tem, vai para a Incubadora.',
   'Todo projeto em execução precisa de uma próxima ação.',
   'Delegou ou pediu algo? Vira Pendência com data para cobrar.',
-  'Falhou um dia? Nunca dois seguidos.',
+  'Dia ruim não zera o mês. Falhou um turno? Recomece no próximo e nunca deixe passar dois dias seguidos.',
+  'Celular dorme na sala. Planejar no computador ou no papel; no celular, só capturar.',
   'Sexta, sábado ou domingo: Revisão semanal.',
 ];
+
+// ── Placar e plano de defesa (3.1) ──
+const PORQUE_PADRAO = 'Ser alguém transformado pela educação: que estuda, ensina e ajuda pessoas, por escolha e repetição. Alguém que minha família admira e que eu tenho orgulho de ver no espelho.';
+const PLACAR = [
+  { id: 'quarto', l: 'Celular fora do quarto', d: 'Dormiu carregando na sala', c: '#3B82F6' },
+  { id: 'barreiras', l: 'Barreiras de pé', d: 'Bloqueios e regras intactos', c: '#8B5CF6' },
+  { id: 'limpo', l: 'Dia limpo', d: 'Nenhuma recaída hoje', c: '#10B981' },
+  { id: 'concurso', l: 'Mínimo do concurso', d: '30 min e 10 questões', c: '#F59E0B' },
+];
+const FUGA_PADRAO = ['10 flexões', 'Banho frio', 'Volta de 10 min com o Garmin', 'Ligar para alguém', 'Uma música alta'];
+const ALERTAS_PADRAO = ['“Já que…”', '“Só mais 5 minutos”', '“Eu mereço”', '“Amanhã eu compenso”'];
+const lines = s => String(s || '').split('\n').map(x => x.trim()).filter(Boolean);
+const perfil = () => (S.cfg && S.cfg.get('perfil')) || {};
+const porque = () => (perfil().porque || '').trim() || PORQUE_PADRAO;
+const fugaList = () => perfil().fuga != null ? lines(perfil().fuga) : FUGA_PADRAO;
+const alertasList = () => perfil().alertas != null ? lines(perfil().alertas) : ALERTAS_PADRAO;
+const placarOf = d => (S.ops.get(d) || {}).placar || {};
+const ruimOn = () => UI.ruim === today();
+// placar do mês: conta dias, não sequência
+function placarMes(ref) {
+  const T = ref || today(), first = T.slice(0, 8) + '01', days = diffDays(first, T) + 1;
+  const per = {}; PLACAR.forEach(p => { per[p.id] = 0; });
+  let full = 0;
+  for (let i = 0; i < days; i++) { const pl = placarOf(addDays(first, i)); let all = true; PLACAR.forEach(p => { if (pl[p.id]) per[p.id]++; else all = false; }); if (all) full++; }
+  return { days, full, per };
+}
 
 // ── Preferências locais de interface ──
 const UI = (() => { try { return JSON.parse(localStorage.getItem('mylife.ui.v3') || '{}'); } catch (e) { return {}; } })();
@@ -142,7 +169,7 @@ const saveUI = debounce(() => { try { localStorage.setItem('mylife.ui.v3', JSON.
 const setUI = (k, v) => { UI[k] = v; saveUI(); };
 
 // ── Dados ──
-const COLS = { tasks: 'tarefas', projects: 'projetos', areas: 'areas', pend: 'pendencias', notes: 'notas', inbox: 'entrada', habits: 'habitos', hlog: 'habito_dias', blocks: 'blocos', ops: 'operacao', diary: 'diario', reviews: 'revisoes', atenc: 'atencao' };
+const COLS = { tasks: 'tarefas', projects: 'projetos', areas: 'areas', pend: 'pendencias', notes: 'notas', inbox: 'entrada', habits: 'habitos', hlog: 'habito_dias', blocks: 'blocos', ops: 'operacao', diary: 'diario', reviews: 'revisoes', atenc: 'atencao', cfg: 'config' };
 const S = { ready: false, cards: new Map() };
 Object.keys(COLS).forEach(k => { S[k] = new Map(); });
 let DB = null, BASE = 'data/users/local/app';
@@ -191,7 +218,7 @@ function computeXP() {
   S.blocks.forEach(b => { xp += Math.floor((+b.min || 0) / 5) + (+b.q || 0) + (+b.ac || 0); });
   S.tasks.forEach(t => { if (t.done) xp += 2 + (t.prio === 1 ? 3 : 0); });
   S.hlog.forEach(d => { xp += Object.values(d.done || {}).filter(Boolean).length; });
-  S.ops.forEach(o => { if (o.briefAt) xp += 2; if (o.debriefAt) xp += 3; });
+  S.ops.forEach(o => { if (o.briefAt) xp += 2; if (o.debriefAt) xp += 3; xp += Object.values(o.placar || {}).filter(Boolean).length; });
   S.reviews.forEach(r => { if (r.doneAt) xp += 15; });
   return xp;
 }
